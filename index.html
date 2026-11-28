@@ -1,0 +1,430 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sep's Blog</title><noscript>开启 JavaScript 后才能访问本站</noscript><link rel="icon" href="https://s41.ax1x.com/2026/11/21/pnqNSfg.jpg"><link rel="stylesheet" href="/css/index.css?v=4.0.0"><link rel="canonical" href="https://blog.mc-sep.top/index.html"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.0/css/all.min.css"><!-- Feature-specific CSS--><!-- aplayer--><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css"><!-- swiper--><!-- fancybox ui--><!-- katex--><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css"><!-- Open Graph--><meta property="og:type" content="website">
+<meta property="og:title" content="Sep&#39;s Blog">
+<meta property="og:url" content="https://blog.mc-sep.top/index.html">
+<meta property="og:site_name" content="Sep&#39;s Blog">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://s41.ax1x.com/2026/11/21/pnqNSfg.jpg">
+<meta property="article:author" content="Sep">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://s41.ax1x.com/2026/11/21/pnqNSfg.jpg"><!-- pwa--><meta name="theme-color" content="#2E7D32"><meta name="apple-mobile-web-app-status-bar-style" content="#2E7D32"><link rel="manifest" href="/manifest.json"><meta name="msapplication-TileColor" content="#2E7D32"><link rel="mask-icon" href="/img/brand/favicon.png" color="#2E7D32"><link rel="apple-touch-icon" sizes="180x180" href="/img/brand/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="16x16" href="/img/brand/favicon_16.png"><link rel="icon" type="image/png" sizes="32x32" href="/img/brand/favicon_32.png"><link rel="bookmark" href="/img/brand/favicon.png"><script>console.log(' %c Solitude %c ' + '4.0.0' + ' %c https://github.com/everfu/hexo-theme-solitude',
+    'background:#35495e ; padding: 1px; border-radius: 3px 0 0 3px;  color: #fff',
+    'background:#ff9a9a ; padding: 1px; border-radius: 0 3px 3px 0;  color: #fff',
+    'background:unset ; padding: 1px; border-radius: 0 3px 3px 0;  color: #fff')
+</script><script>let mdate = "7-7,9-18,12-13";
+mdate = (mdate.split(","));
+let ndate = new Date();
+for (let i of mdate) {
+    if (i === (ndate.getMonth()+1) + "-" + (ndate.getDate())) {
+        document.documentElement.classList.add('memorial');
+    }
+}
+</script><span id="fps"></span><link rel="stylesheet" href="/custom/fps/fps.css" media="defer" onload="this.media='all'"><link rel="stylesheet" href="/java/uptime-status.css"><link rel="stylesheet" href="/css/custom.css"><script>(()=>{
+        const parseConfig = (id) => {
+            const element = document.getElementById(id)
+            if (!element) return {}
+            try {
+                return JSON.parse(element.content?.textContent || element.textContent || '{}')
+            } catch (error) {
+                console.error('Invalid Solitude config:', error)
+                return {}
+            }
+        }
+        const saveToLocal = {
+            set: function setWithExpiry(key, value, ttl) {
+                if (ttl === 0)
+                    return
+                const now = new Date()
+                const expiryDay = ttl * 86400000
+                const item = {
+                    value: value,
+                    expiry: now.getTime() + expiryDay
+                }
+                localStorage.setItem(key, JSON.stringify(item))
+            },
+            get: function getWithExpiry(key) {
+                const itemStr = localStorage.getItem(key)
+
+                if (!itemStr) {
+                    return undefined
+                }
+                let item
+                try {
+                    item = JSON.parse(itemStr)
+                } catch (error) {
+                    localStorage.removeItem(key)
+                    return undefined
+                }
+                const now = new Date()
+
+                if (now.getTime() > item.expiry) {
+                    localStorage.removeItem(key)
+                    return undefined
+                }
+                return item.value
+            }
+        };
+        const resourceRequests = new Map()
+        const loadResource = (url, create) => {
+            const absoluteUrl = new URL(url, document.baseURI).href
+            if (resourceRequests.has(absoluteUrl)) return resourceRequests.get(absoluteUrl)
+            const request = new Promise((resolve, reject) => {
+                const element = create(absoluteUrl)
+                element.addEventListener('load', () => resolve(element), {once: true})
+                element.addEventListener('error', () => {
+                    resourceRequests.delete(absoluteUrl)
+                    reject(new Error('Unable to load ' + absoluteUrl))
+                }, {once: true})
+                document.head.appendChild(element)
+            })
+            resourceRequests.set(absoluteUrl, request)
+            return request
+        }
+        const api = window.Solitude || {}
+        window.Solitude = api
+        api.installLegacyAdapter = () => {
+            const aliases = {
+                utils: api,
+                sco: api,
+                GLOBAL_CONFIG: api.config
+            }
+            Object.entries(aliases).forEach(([name, value]) => {
+                if (name in window) return
+                Object.defineProperty(window, name, {
+                    configurable: true,
+                    enumerable: false,
+                    value
+                })
+            })
+        }
+        Object.defineProperties(api, {
+            config: {configurable: true, get: () => parseConfig('site-config')},
+            page: {configurable: true, get: () => parseConfig('config-diff')}
+        })
+        Object.assign(api, {
+            saveToLocal: saveToLocal,
+            loadStyle: (url, options = {}) => loadResource(url, href => {
+                const link = document.createElement('link')
+                link.rel = 'stylesheet'
+                link.href = href
+                if (options.id) link.id = options.id
+                return link
+            }),
+            loadScript: (url, options = {}) => {
+              if (url.includes('barrage')) api.installLegacyAdapter()
+              return loadResource(url, src => {
+                const script = document.createElement('script')
+                script.src = src
+                script.async = options.async !== false
+                Object.entries(options.attributes || {}).forEach(([key, value]) => script.setAttribute(key, value))
+                return script
+              })
+            },
+            addGlobalFn: (key, fn, name = false, parent = window) => {
+                const globalFn = parent.globalFn || {}
+                const keyObj = globalFn[key] || {}
+
+                if (name && keyObj[name]) return
+
+                name = name || Object.keys(keyObj).length
+                keyObj[name] = fn
+                globalFn[key] = keyObj
+                parent.globalFn = globalFn
+            },
+            addEventListenerPjax: (ele, event, fn, option = false) => {
+              ele.addEventListener(event, fn, option)
+              api.addGlobalFn('pjax', () => {
+                  ele.removeEventListener(event, fn, option)
+              })
+            },
+            diffDateFormat: (selector) => {
+                selector.forEach(item => {
+                    const date = new Date(item.getAttribute('datetime') || item.textContent);
+                    item.textContent = (date.getMonth() + 1).toString()+'/'+date.getDate().toString();
+                });
+            },
+        })
+        api.getCSS = (url, id = false) => api.loadStyle(url, {id})
+        api.getScript = (url, attr = {}) => api.loadScript(url, {attributes: attr})
+        api.on = (name, handler) => {
+            const eventName = 'solitude:' + name
+            document.addEventListener(eventName, handler)
+            return () => document.removeEventListener(eventName, handler)
+        }
+        api.navigate = url => api.pjax?.loadUrl ? api.pjax.loadUrl(url) : window.location.assign(url)
+    })()</script><!-- theme--><script>initTheme = () => {
+    let isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches
+    const cachedMode = Solitude.saveToLocal.get('theme');
+    if (cachedMode === undefined) {
+        const nowMode =
+            isDarkMode ? 'dark' : 'light'
+        document.documentElement.setAttribute('data-theme', nowMode);
+    } else {
+        document.documentElement.setAttribute('data-theme', cachedMode);
+    }
+    Solitude.rightMenu?.mode(cachedMode === 'dark' && isDarkMode)
+}
+initTheme()</script><template id="site-config">{"root":"/","algolia":null,"localsearch":{"preload":true,"path":"/search.xml"},"runtime":"2023-05-19 00:00:00","lazyload":{"enable":true,"error":"/img/error_load.avif"},"copyright":{"limit":150,"author":"作者: Sep","link":"链接: ","source":"来源: Sep's Blog","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"},"highlight":{"limit":200,"expand":true,"copy":true,"syntax":"highlight.js"},"friend_links":{"async":false,"path":"/links.json","total":19,"placeholder":"","default_avatar":"/img/default_avatar.avif","more_url":"/links/","loading":"正在加载友链…","error":"友链加载失败，请稍后重试。","retry":"重新加载","random":"点击前往按钮进入随机一个友链，不保证跳转网站的安全性和可用性。本次随机到的是本站友链：⌈ ${name} ⌋","to":"前往","more":"更多","default_sort":"默认排序","random_sort":"随机排序","sort_label":"切换排序方式","scroll_left":"向左滚动","scroll_right":"向右滚动"},"random_posts":["2026/11/21/hello-world/"],"randomlink":true,"feature_modules":{"search":"local","post_ai":true,"friend_links":true,"music":true,"right_menu":true,"translate":true,"covercolor":"local"},"lang":{"theme":{"dark":"已切换至深色模式","light":"已切换至浅色模式"},"copy":{"success":"复制成功","error":"复制失败"},"backtop":"返回顶部","time":{"day":"天前","hour":"小时前","just":"刚刚","min":"分钟前","month":"个月前"},"day":" 天","f12":"开发者模式已开启，请遵守 GPL 协议。","totalk":"无需删除空行，直接输入评论即可","search":{"empty":"找不到你查询的内容：${query}","hit":"找到 ${hits} 条结果，用时 ${time} 毫秒","placeholder":"输入关键词快速查找","count":"共 \u003cb>${count}\u003c/b> 条结果。","loading":"搜索中…"},"barrage":{"title":"热评"}},"aside":{"state":{"morning":"✨ 早上好，新的一天开始了","noon":"🍲 午餐时间","afternoon":"🌞 下午好","night":"早点休息","goodnight":"晚安 😴"},"witty_words":["Boring!","Cash is king!","BrawlStars forever!","Patience is key!"],"witty_comment":{"prefix":"好久不见，","back":"欢迎回来，"}},"covercolor":{"enable":true,"mode":"local","api":"https://api.qjqq.cn/api/Imgcolor?img=","time":4320000},"comment":{"avatar":"https://gravatar.com/avatar","commentBarrage":true},"lightbox":"fancybox","right_menu":{"mode":{"dark":"深色模式","light":"浅色模式"},"img_error":"此图片无法复制与下载","barrage":{"open":"显示热评","close":"关闭热评"},"translate":true},"translate":{"translateDelay":0,"defaultEncoding":2,"toSimplified":"转为简体","toTraditional":"转为繁体","switchedToSimplified":"已切换为简体中文","switchedToTraditional":"已切换为繁体中文"},"lure":{"jump":"正在后台休眠 | Minecraft-Sep","back":"欢迎回来！| Minecraft-Sep"},"expire":{"time":90,"position":"top","text_prev":"本文已于","text_next":"天前过期，如果内容不符，请联系站长更新。"}}</template><template id="config-diff">{"is_post":false,"is_page":false,"is_home":true,"page":"solitude","toc":false,"comment":false,"ai_text":false,"color":false}</template><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Sep's Blog" type="application/atom+xml">
+</head><body id="body" data-type="solitude"><div><div id="console"><div class="console-content"><div class="console-card-group" data-solitude-action="onConsoleCardGroupClick" data-solitude-event="true"><div class="console-card-group-left"><div class="console-card" id="card-newest-comments" data-solitude-action="hideConsole"><div class="card-content"><div class="author-content-item-tips">互动</div><div class="author-content-item-title">最新评论</div></div><div class="console_recentcomments"><script pjax>(async () => {
+    document.querySelector('.console-card .console_recentcomments').textContent = `加载中…`
+    const emojiReg = /<img class="tk-owo-emotion" [^>]+>/g
+    let cache = Solitude.saveToLocal.get('twikoo-recent-comments-console')
+    if (cache) {
+        setHtml(document.querySelector('.console-card .console_recentcomments'), cache)
+        return
+    }
+    let ls = []
+
+    await fetch('https://twikoo.mc-sep.top/.netlify/functions/twikoo', {
+        method: "POST",
+        body: JSON.stringify({
+            "event": "GET_RECENT_COMMENTS",
+            "includeReply": true,
+            "pageSize": 6
+        }),
+        headers: {'Content-Type': 'application/json'}
+    }).then(res => res.json()).then(async ({data}) => {
+        for (const i of data) {
+            if (i.avatar === undefined) i.avatar = 'https://gravatar.com/avatar/avatar/d615d5793929e8c7d70eab5f00f7f5f1?d=mp'
+            let title = ''
+            if (i.url) {
+                await fetch(i.url).then(res => res.text()).then(html => {
+                    const parser = new DOMParser()
+                    const doc = parser.parseFromString(html, 'text/html')
+                    title = doc.querySelector('title').innerText
+                }).catch(() => {
+                    title = i.url
+                })
+            }
+            if (title.indexOf('|') > 0) {
+                title = title.split('|')[0]
+            }
+            ls.push({
+                avatar: i.avatar,
+                nick: i.nick,
+                title: title,
+                content: i.comment,
+                url: i.url + '#' + i.id,
+                time: i.created
+            })
+        }
+        setHtml(document.querySelector('.console-card .console_recentcomments'), ls)
+        Solitude.saveToLocal.set('twikoo-recent-comments-console', ls, 0.1)
+    });
+
+    function setHtml(el, data) {
+        el.innerHTML = data.length !== 0 ? data.map(i => `
+            <div class="comment-card" title="${i.title}" data-solitude-action="navigateTo" data-solitude-url="${i.url}">
+                <div class="comment-info">
+                    <img src="${i.avatar}" class="nolazyload" alt="${i.nick}">
+                    <div>
+                        <span class="comment-user">${i.nick}</span>
+                    </div>
+                    <time class="comment-time" datetime="${new Date(i.time)}"></time>
+                </div>
+                <div class="comment-content">${formatContent(i.content)}</div>
+                <div class="comment-title">
+                <i class="solitude fas fa-comment"></i>
+                ${i.title}</div>
+            </div>
+        `).join('') : `暂无评论…`
+        Solitude.diffDateFormat(document.querySelectorAll('.comment-time'))
+    }
+
+    function formatContent(content) {
+        content = content.replace(emojiReg, '表情')
+        content = content.replace(/<\/*br>|[\s\uFEFF\xA0]+/g, '');
+        content = content.replace(/<img.*?>/g, '[图片]');
+        content = content.replace(/<a.*?>.*?<\/a>/g, '[链接]');
+        content = content.replace(/<pre.*?>.*?<\/pre>/g, '[代码]');
+        content = content.replace(/<.*?>/g, '');
+        return content
+    }
+})()</script></div></div></div><div class="console-card-group-right"><div class="console-card tags" data-solitude-action="hideConsole"><div class="card-content"><div class="author-content-item-tips">标签</div><div class="author-content-item-title">探索感兴趣的内容</div></div><div class="card-tag-cloud"></div></div><div class="console-card history" data-solitude-action="hideConsole"><ul class="card-archive-list"><li class="item"><a href="/archives/2026/11/"><span class="date">2026/11</span><div class="count-group"><span class="count">1</span><span class="unit">篇</span></div></a></li><li class="item"><a href="/archives/"><span class="date">全部文章</span><div class="count-group"><span class="count">1</span><span class="unit">篇</span></div></a></li></ul></div></div></div><div class="button-group"><div class="console-btn-item"><span class="darkmode_switchbutton" data-solitude-action="toggleTheme" title="昼夜切换" heotip="昼夜切换"><i class="solitude fas fa-circle-half-stroke"></i></span></div><div class="console-btn-item" id="consoleHideAside"><span class="asideSwitch" data-solitude-action="switchHideAside" title="侧边栏显示" heotip="侧边栏显示"><i class="solitude fas fa-arrows-left-right-to-line"></i></span></div><div class="console-btn-item" id="consoleKeyboard" data-solitude-action="switchKeyboard"><span class="keyboardSwitch" title="键盘快捷键" heotip="键盘快捷键"><i class="solitude fas fa-keyboard"></i></span></div><div class="console-btn-item on" id="consoleCommentBarrage" data-solitude-action="switchCommentBarrage"><span class="commentBarrage" title="热评" heotip="热评"><i class="solitude fas fa-comment"></i></span></div></div></div><div class="console-mask" data-solitude-action="hideConsole"></div></div></div><div id="sidebar" style="zoom: 1;"><div id="menu-mask" style="display: none;"></div><div id="sidebar-menus"><div class="site-data"><div class="data-item is-center"><div class="data-item-link"><a href="/archives/"><div class="headline">文章</div><div class="length-num">1</div></a></div></div><div class="data-item is-center"><div class="data-item-link"><a href="/categories/"><div class="headline">分类</div><div class="length-num">0</div></a></div></div><div class="data-item is-center"><div class="data-item-link"><a href="/tags/"><div class="headline">标签</div><div class="length-num">0</div></a></div></div><div class="data-item is-center"><div class="data-item-link"><a href="/recentcomments/"><div class="headline">评论</div><div class="length-num" id="twikoo_allcount"><i class="solitude fas fa-spinner fa-spin"></i></div><script pjax="pjax">(async () => {
+  await fetch('https://twikoo.mc-sep.top/.netlify/functions/twikoo', {
+    method: "POST",
+    body: JSON.stringify({
+      "event": "GET_RECENT_COMMENTS",
+      "includeReply": true,
+      "pageSize": 999
+    }),
+    headers: {'Content-Type': 'application/json'}
+  }).then(res => res.json()).then(async ({data}) => {
+    document.querySelector('#twikoo_allcount').innerHTML = data.length
+  })
+})()</script></a></div></div></div><span class="sidebar-menu-item-title">功能</span><div class="sidebar-menu-item"><span class="darkmode_switchbutton menu-child" data-solitude-action="toggleTheme"><i class="solitude fas fa-circle-half-stroke"></i><span>显示模式</span></span></div><div class="back-menu-list-groups"><div class="back-menu-list-group"><div class="back-menu-list-title">在线工具</div><div class="back-menu-list"><a class="back-menu-item" target="_blank" rel="noopener" href="https://yibenjie.github.io/MarkDown/" title="Markdown" heotip="Markdown"><img class="nolazyload back-menu-item-icon" src="https://img.mc-sep.top/i/9dfe11e7-8ca9-498e-9059-23c8acf5885a.webp" alt="Markdown"><span class="back-menu-item-text">Markdown</span></a><a class="back-menu-item" target="_blank" rel="noopener" href="https://sharedchat.fun/" title="ChatGPT" heotip="ChatGPT"><img class="nolazyload back-menu-item-icon" src="https://img.mc-sep.top/i/58357476-55fe-483c-b283-0adf7e1c169a.webp" alt="ChatGPT"><span class="back-menu-item-text">ChatGPT</span></a><a class="back-menu-item" target="_blank" rel="noopener" href="https://tools.liumingye.cn/#/" title="刘明野的工具箱" heotip="刘明野的工具箱"><img class="nolazyload back-menu-item-icon" src="https://img.mc-sep.top/i/0b15dd42-1294-4853-83d4-819b0899771b.webp" alt="刘明野的工具箱"><span class="back-menu-item-text">刘明野的工具箱</span></a><a class="back-menu-item" target="_blank" rel="noopener" href="https://cloud.mc-sep.top" title="Sep's Cloud" heotip="Sep's Cloud"><img class="nolazyload back-menu-item-icon" src="https://img.mc-sep.top/i/fbeb48a0-311c-4531-98b7-07717a77610b.webp" alt="Sep's Cloud"><span class="back-menu-item-text">Sep's Cloud</span></a><a class="back-menu-item" target="_blank" rel="noopener" href="https://img.mc-sep.top" title="Sep's Image" heotip="Sep's Image"><img class="nolazyload back-menu-item-icon" src="https://img.mc-sep.top/i/d91ea12a-a8f5-4c89-9849-a2266718914c.webp" alt="Sep's Image"><span class="back-menu-item-text">Sep's Image</span></a></div></div></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/" title="首页" heotip="首页"><span>首页</span></a></div><div class="menus_item"><a class="site-page" href="javascript:void(0);" title="文库" heotip="文库"><span>文库</span></a><ul class="menus_item_child"><li><a class="site-page child" href="/archives/" title="文章列表" heotip="文章列表"><i class="solitude  fas fa-folder-closed"></i><span>文章列表</span></a></li><li><a class="site-page child" href="/categories/" title="全部分类" heotip="全部分类"><i class="solitude  fas fa-clone"></i><span>全部分类</span></a></li><li><a class="site-page child" href="/tags/" title="全部标签" heotip="全部标签"><i class="solitude  fas fa-tags"></i><span>全部标签</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="javascript:void(0);" title="友链" heotip="友链"><span>友链</span></a><ul class="menus_item_child"><li><a class="site-page child" href="/links/" title="通讯录" heotip="通讯录"><i class="solitude  fas fa-gift"></i><span>通讯录</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://www.travellings.cn/go.html" title="开往 | Travelling" heotip="开往 | Travelling"><i class="solitude  fas fa-train"></i><span>开往 | Travelling</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="javascript:void(0);" title="我的" heotip="我的"><span>我的</span></a><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://music.mc-sep.top/" title="KTV" heotip="KTV"><i class="solitude  fas fa-music"></i><span>KTV</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://img.mc-sep.top/" title="图床" heotip="图床"><i class="solitude  fas fa-cloud"></i><span>图床</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.mc-sep.top/" title="网盘" heotip="网盘"><i class="solitude  fas fa-cloud-arrow-up"></i><span>网盘</span></a></li><li><a class="site-page child" href="/about/" title="关于本站" heotip="关于本站"><i class="solitude  fas fa-user-group"></i><span>关于本站</span></a></li><li><a class="site-page child" href="mailto:mcsep-fk@outlook.com" title="反馈" heotip="反馈"><i class="solitude  fa-brands fa-github"></i><span>反馈</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/message/" title="留言板" heotip="留言板"><span>留言板</span></a></div></div><span class="sidebar-menu-item-title">标签</span><div class="card-tags"><div class="card-tag-cloud"></div></div><span class="sidebar-menu-item-title">网站信息</span><div class="webinfo"><div class="webinfo-item"><div class="item-name">全站字数：</div><div class="item-count">75</div></div></div></div></div><div><div id="keyboard-tips"><div class="keyboardTitle">博客快捷键</div><div class="keyboardList"><div class="keyboardItem"><div class="keyGroup"><div class="key">Shift</div><div class="key">K</div></div><div class="keyContent"><div class="content">关闭快捷菜单</div></div></div><div class="keyboardItem"><div class="keyGroup"><div class="key">Shift</div><div class="key">A</div></div><div class="keyContent"><div class="content">打开控制台</div></div></div><div class="keyboardItem"><div class="keyGroup"><div class="key">Shift</div><div class="key">M</div></div><div class="keyContent"><div class="content">播放/暂停音乐</div></div></div><div class="keyboardItem"><div class="keyGroup"><div class="key">Shift</div><div class="key">L</div></div><div class="keyContent"><div class="content">打开友链</div></div></div></div></div><script>const keyboard_addKeyup = (e) => {
+    if (e.key === 'Shift') {
+        document.getElementById('keyboard-tips').classList.remove('show');
+    }
+}
+
+const keyboard_addKeydown = (e) => {
+    const keyboards = [{"name":"关闭快捷菜单","key":"K","func":"keyboard"},{"name":"打开控制台","key":"A","sco":"showConsole"},{"name":"播放/暂停音乐","key":"M","sco":"musicToggle"},{"name":"打开友链","key":"L","url":"/links/"}];
+    if (e.key === 'Shift') {
+        document.getElementById('keyboard-tips').classList.add('show');
+    }
+
+    for (let i = 0; i < keyboards.length; i++) {
+        if (keyboards[i].url) {
+            if (keyboards[i].url.startsWith('http')) {
+                if (e.key === keyboards[i].key) {
+                    window.open(keyboards[i].url);
+                }
+            } else {
+                if (e.key === keyboards[i].key) {
+                    Solitude.navigate(keyboards[i].url);
+                }
+            }
+        } else if (keyboards[i].sco) {
+            if (e.key === keyboards[i].key) {
+                Solitude[keyboards[i].sco]?.();
+            }
+        } else if (keyboards[i].func) {
+            if (e.key === keyboards[i].key) {
+                window[keyboards[i].func]();
+            }
+        }
+    }
+}
+
+function openKeyboard() {
+
+    window.addEventListener('keyup', keyboard_addKeyup);
+
+    window.addEventListener('keydown', keyboard_addKeydown);
+}
+function closeKeyboard() {
+
+    window.removeEventListener('keyup', keyboard_addKeyup);
+
+    window.removeEventListener('keydown', keyboard_addKeydown);
+}
+
+var sco_keyboards = localStorage.getItem('keyboard') === 'true'
+if (sco_keyboards) {
+    openKeyboard();
+    let keyboard = document.getElementById('consoleKeyboard');
+    keyboard?.classList.add('on');
+}</script></div><div><div class="needEndHide" id="rightside"><div class="rs_hide"><button class="translate" type="button" title="简繁转换" heotip="简繁转换">简</button><button class="mode" type="button" title="显示模式切换" heotip="显示模式切换" data-solitude-action="toggleTheme"><i class="fas fa-circle-half-stroke"></i></button><button class="aside pc" type="button" title="侧边栏" heotip="侧边栏" data-solitude-action="switchHideAside"><i class="fas fa-arrows-alt-h"></i></button><button class="keyboard pc" type="button" title="键盘快捷键" heotip="键盘快捷键" data-solitude-action="switchKeyboard"><i class="fas fa-keyboard"></i></button></div><div class="rs_show"><button class="config" type="button" title="扩展" heotip="扩展" data-solitude-action="toggleTargetClass" data-solitude-target=".rs_hide"><i class="fas fa-gear"></i></button><button class="top" type="button" title="返回顶部" heotip="返回顶部" data-solitude-action="toTop"><i class="fas fa-arrow-up"></i><span id="percent">0</span></button></div></div></div><div class="page" id="body-wrap"><header class="not-top-img" id="page-header"><nav class="show" id="nav" data-solitude-action="onNavBlankClickCloseConsole" data-solitude-event="true"><div id="nav-group"><div id="blog_name"><div class="back-home-button" tabindex="-1"><i class="solitude fas fa-bars-progress"></i><div class="back-menu-list-groups"><div class="back-menu-list-group"><div class="back-menu-list-title">在线工具</div><div class="back-menu-list"><a class="back-menu-item" target="_blank" rel="noopener" href="https://yibenjie.github.io/MarkDown/" title="Markdown" heotip="Markdown"><img class="nolazyload back-menu-item-icon" src="https://img.mc-sep.top/i/9dfe11e7-8ca9-498e-9059-23c8acf5885a.webp" alt="Markdown"><span class="back-menu-item-text">Markdown</span></a><a class="back-menu-item" target="_blank" rel="noopener" href="https://sharedchat.fun/" title="ChatGPT" heotip="ChatGPT"><img class="nolazyload back-menu-item-icon" src="https://img.mc-sep.top/i/58357476-55fe-483c-b283-0adf7e1c169a.webp" alt="ChatGPT"><span class="back-menu-item-text">ChatGPT</span></a><a class="back-menu-item" target="_blank" rel="noopener" href="https://tools.liumingye.cn/#/" title="刘明野的工具箱" heotip="刘明野的工具箱"><img class="nolazyload back-menu-item-icon" src="https://img.mc-sep.top/i/0b15dd42-1294-4853-83d4-819b0899771b.webp" alt="刘明野的工具箱"><span class="back-menu-item-text">刘明野的工具箱</span></a><a class="back-menu-item" target="_blank" rel="noopener" href="https://cloud.mc-sep.top" title="Sep's Cloud" heotip="Sep's Cloud"><img class="nolazyload back-menu-item-icon" src="https://img.mc-sep.top/i/fbeb48a0-311c-4531-98b7-07717a77610b.webp" alt="Sep's Cloud"><span class="back-menu-item-text">Sep's Cloud</span></a><a class="back-menu-item" target="_blank" rel="noopener" href="https://img.mc-sep.top" title="Sep's Image" heotip="Sep's Image"><img class="nolazyload back-menu-item-icon" src="https://img.mc-sep.top/i/d91ea12a-a8f5-4c89-9849-a2266718914c.webp" alt="Sep's Image"><span class="back-menu-item-text">Sep's Image</span></a></div></div></div></div><a href="/" title="返回博客主页" id="site-name" heotip="返回博客主页"><span class="title">Sep's Blog</span><i class="solitude fas fa-home"></i></a></div><div id="page-name-mask"><div id="page-name"><a id="page-name-text" data-solitude-action="toTop" title="返回顶部" heotip="返回顶部">Sep's Blog</a></div></div><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/" title="首页" heotip="首页"><span>首页</span></a></div><div class="menus_item"><a class="site-page" href="javascript:void(0);" title="文库" heotip="文库"><span>文库</span></a><ul class="menus_item_child"><li><a class="site-page child" href="/archives/" title="文章列表" heotip="文章列表"><i class="solitude  fas fa-folder-closed"></i><span>文章列表</span></a></li><li><a class="site-page child" href="/categories/" title="全部分类" heotip="全部分类"><i class="solitude  fas fa-clone"></i><span>全部分类</span></a></li><li><a class="site-page child" href="/tags/" title="全部标签" heotip="全部标签"><i class="solitude  fas fa-tags"></i><span>全部标签</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="javascript:void(0);" title="友链" heotip="友链"><span>友链</span></a><ul class="menus_item_child"><li><a class="site-page child" href="/links/" title="通讯录" heotip="通讯录"><i class="solitude  fas fa-gift"></i><span>通讯录</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://www.travellings.cn/go.html" title="开往 | Travelling" heotip="开往 | Travelling"><i class="solitude  fas fa-train"></i><span>开往 | Travelling</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="javascript:void(0);" title="我的" heotip="我的"><span>我的</span></a><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://music.mc-sep.top/" title="KTV" heotip="KTV"><i class="solitude  fas fa-music"></i><span>KTV</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://img.mc-sep.top/" title="图床" heotip="图床"><i class="solitude  fas fa-cloud"></i><span>图床</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.mc-sep.top/" title="网盘" heotip="网盘"><i class="solitude  fas fa-cloud-arrow-up"></i><span>网盘</span></a></li><li><a class="site-page child" href="/about/" title="关于本站" heotip="关于本站"><i class="solitude  fas fa-user-group"></i><span>关于本站</span></a></li><li><a class="site-page child" href="mailto:mcsep-fk@outlook.com" title="反馈" heotip="反馈"><i class="solitude  fa-brands fa-github"></i><span>反馈</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/message/" title="留言板" heotip="留言板"><span>留言板</span></a></div></div></div><div id="nav-left"></div><div id="nav-right"><div class="nav-button" id="travellings_button"><a class="site-page" target="_blank" rel="noopener" href="https://www.travellings.cn/go.html" title="开往 - 友链接力" heotip="开往 - 友链接力"><i class="solitude fas fa-train"></i></a></div><div class="nav-button" id="search-button"><a class="site-page social-icon search" href="javascript:void(0);" title="搜索" heotip="搜索"><i class="solitude fas fa-magnifying-glass"></i></a></div><div class="nav-button" id="nav-console"><a class="console_switchbutton" data-solitude-action="toggleConsole" data-solitude-prevent="true" title="中控台" heotip="中控台" href="javascript:void(0);"><label><i class="left"></i><i class="center"></i><i class="right"></i></label></a></div><div id="toggle-menu"><a class="site-page"><i class="solitude fas fa-bars"></i></a></div></div></div></nav></header><div><div id="home_top"><div class="home-center" id="home_center" style="--current-theme:var(--efu-main);--current-theme-op:color-mix(in srgb, var(--efu-main) 14%, transparent);--current-theme-op-deep:color-mix(in srgb, var(--efu-main) 87%, transparent)"><div class="home-center-content"><div class="home-center-left"><div class="home-center-banner" data-mobile-loop="false"><div class="home-center-banner-item has-banner-cover active" style="--home-center-theme:var(--efu-main);--home-center-theme-op:color-mix(in srgb, var(--efu-main) 14%, transparent);--home-center-theme-op-deep:color-mix(in srgb, var(--efu-main) 87%, transparent)" role="link" tabindex="0" aria-hidden="false" data-index="0" data-link="/2026/11/21/hello-world/" data-title="Hello World" data-label="" data-color=""><div class="home-center-cover"><img class="home-center-cover-img nolazyload" src="https://s41.ax1x.com/2025/12/14/pZM2xLq.jpg" alt="Hello World" loading="eager" fetchpriority="high" data-solitude-fallback="/img/default.avif"/></div><div class="home-center-mask"></div></div></div><div class="home-center-title"><a class="home-center-title-link" href="/2026/11/21/hello-world/">Hello World</a><div class="home-center-title-tag"><i class="solitude fas fa-star"></i><span></span></div><div class="home-center-indicators" aria-label="推荐内容切换"><button class="home-center-indicator active" type="button" data-index="0" aria-label="查看第 1 条推荐" aria-current="true"></button></div></div></div></div></div></div></div><main class="layout layout--home" id="content-inner"><div class="home-category-bar category-in-bar"><div id="category-bar"><div class="category-bar-items home" id="category-bar-items"><div class="category-bar-item select" id="category-bar-home" data-default-order="0"><a href="/" title="推荐" heotip="查看所有推荐文章"><span class="category-bar-link-icon"><i class="solitude fas fa-star"></i></span><span>推荐</span></a></div><div class="category-bar-item" id="archives" data-default-order="1"><a href="/archives/" title="全部文章" heotip="查看所有文章"><span class="category-bar-link-icon"><i class="solitude fas fa-book"></i></span><span>全部文章</span></a></div></div><div class="category-bar-more-group"><a class="category-bar-more" href="/categories/" title="更多" heotip="查看所有分类">更多</a></div></div></div><div class="home-layout-row"><div id="home"><div class="recent-posts" id="recent-posts"><script>function updatePostsBasedOnComments() {
+    const location = window.location.origin;
+    const posts = Array.from(document.querySelectorAll('.recent-post-item[onclick] .post_cover a'))
+        .map(item => item.href.replace(location, ''));
+
+    const fetchCommentsCount = () => {
+        twikoo.getCommentsCount({
+            envId: "https://twikoo.mc-sep.top/.netlify/functions/twikoo",
+            urls: posts,
+            includeReply: true
+        }).then(handleCommentsResponse)
+          .catch(error => console.error("Error fetching comments:", error));
+    };
+
+    const handleCommentsResponse = (response) => {
+        response.forEach(comment => {
+            if (comment.count > 10) {
+                const postElement = document.querySelector(`.recent-post-item[onclick*="${comment.url}"]`);
+                if (postElement) {
+                    updatePostElement(postElement);
+                }
+            }
+        });
+    };
+
+    const updatePostElement = (postElement) => {
+        const infoTopTips = postElement.querySelector(".recent-post-info-top-tips");
+        const originalSpan = infoTopTips?.querySelector(".original");
+        const existingHotTip = infoTopTips?.querySelector(".hot-tip");
+
+        if (!existingHotTip && originalSpan) {
+            const hotTip = createHotTipElement();
+            infoTopTips.insertBefore(hotTip, originalSpan);
+        }
+    };
+
+    const createHotTipElement = () => {
+        const hotTip = document.createElement("span");
+        hotTip.classList.add("hot-tip");
+
+        const icon = document.createElement("i");
+        icon.classList.add("solitude", "fas", "fa-fire-flame-curved");
+        hotTip.appendChild(icon);
+
+        const commentCount = document.createTextNode("热门互动");
+        hotTip.appendChild(commentCount);
+
+        return hotTip;
+    };
+
+    if (typeof twikoo === 'object') {
+        fetchCommentsCount();
+    } else {
+        Solitude.getScript('https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/twikoo/1.6.40/twikoo.all.min.js').then(fetchCommentsCount);
+    }
+}</script><div class="recent-post-item" data-solitude-action="navigateTo" data-solitude-url="/2026/11/21/hello-world/"><div class="post_cover"><a href="/2026/11/21/hello-world/" title="Hello World"><img class="post_bg" src="https://s41.ax1x.com/2025/12/14/pZM2xLq.jpg" alt="Hello World" loading="lazy"/></a></div><div class="recent-post-info"><div class="recent-post-info-top"><div class="recent-post-info-top-tips"><span class="original">最新</span><a class="unvisited-post" href="/2026/11/21/hello-world/" title="未读">未读</a></div><a class="article-title" href="/2026/11/21/hello-world/" title="Hello World">Hello World</a></div><div class="article-meta-wrap"><span class="post-meta-date"><time datetime="2026-11-21T02:49:42.789Z">2026-11-21</time></span></div></div></div><nav id="pagination"><div class="pagination"><span class="page-number current">1</span><div class="toPageGroup"><input id="toPageText" inputmode="numeric" pattern="[0-9]*" maxlength="3" title="跳转到指定页面"/><a id="toPageButton" data-solitude-action="toPage"><i class="solitude fas fa-angles-right"></i></a></div></div></nav></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="card-content"><div class="card-info-avatar is-center"><div class="top-group"><div class="sayhi" id="sayhi" data-solitude-action="changeWittyWord"></div></div></div><div class="avatar"><img alt="头像" src="https://s41.ax1x.com/2026/11/21/pnqNSfg.jpg"/></div><div class="description">欢迎大家来到本站！因学业繁重，我可能不会很频繁更新，但是还是感谢大家的支持！</div><div class="bottom-group"><span class="left"><div class="name">Sep</div><div class="desc">人生能有几回搏，天涯何处无芳草</div></span><div class="social-icons is-center"><a class="social-icon" target="_blank" rel="noopener" href="https://github.com/Mc-Sep" title="Github" heotip="Github"><i class="solitude  fa-brands fa-github"></i></a><a class="social-icon" href="mailto:mc-sep@mc-sep.top" title="Mail" heotip="Mail"><i class="solitude  fas fa-envelope"></i></a></div></div></div></div><div class="sticky_layout"><div class="card-widget card-tags card-archives card-webinfo card-allinfo"><div class="webinfo"><div class="webinfo-item"><div class="item-name">文章总数：</div><div class="item-count">1</div></div><div class="webinfo-item"><div class="item-name">总访问量：</div><span id="busuanzi_site_pv"><i class="solitude fas fa-spinner fa-spin"></i></span></div><div class="webinfo-item"><div class="item-name">总访客数：</div><span id="busuanzi_site_uv"><i class="solitude fas fa-spinner fa-spin"></i></span></div><div class="webinfo-item"><div class="item-name">建站天数：</div><div class="item-count" id="runtimeshow"></div></div><div class="webinfo-item"><div class="item-name">最后更新：</div><time class="item-count" datetime="2026-11-28T09:58:57.415Z"></time></div><div class="webinfo-item"><div class="item-name">全站字数：</div><div class="item-count">75</div></div></div></div></div></div></div></main><footer id="footer"><div id="footer_deal"><a class="deal_link" target="_blank" rel="noopener" href="https://github.com/mc-sep" title="Github" heotip="Github"><i class="solitude  fab fa-github"></i></a><a class="deal_link" href="mailto:mc-sep@mc-sep.top" title="Mail" heotip="Mail"><i class="solitude  far fa-envelope"></i></a><div><div class="nolazyload footer_mini_logo" id="footer_mini_logo" title="返回顶部" heotip="返回顶部" data-solitude-action="toTop"><img src alt="返回顶部"></div></div><a class="deal_link" target="_blank" rel="noopener" href="https://space.bilibili.com/" title="Bilibili" heotip="Bilibili"><i class="solitude  fab fa-bilibili"></i></a><a class="deal_link" target="_blank" rel="noopener" href="https://v.douyin.com/" title="Douyin" heotip="Douyin"><i class="solitude  fab fa-tiktok"></i></a></div><div><div id="st-footer"><div class="footer-group"><h3 class="footer-title">导航</h3><div class="footer-links"><a class="footer-item" href="/archives/" title="归档">归档</a><a class="footer-item" href="/categories/" title="分类">分类</a><a class="footer-item" href="/tags/" title="标签">标签</a></div></div><div class="footer-group"><h3 class="footer-title">服务</h3><div class="footer-links"><a class="footer-item" target="_blank" rel="noopener" href="https://cloud.mc-sep.top/" title="Sep's Cloud">Sep's Cloud</a><a class="footer-item" target="_blank" rel="noopener" href="https://img.mc-sep.top/" title="Sep's Img">Sep's Img</a><a class="footer-item" target="_blank" rel="noopener" href="https://meting.mc-sep.top/" title="Sep's Meting">Sep's Meting</a><a class="footer-item" target="_blank" rel="noopener" href="https://alist.mc-sep.top/" title="Sep's Alist">Sep's Alist</a></div></div><div class="footer-group"><h3 class="footer-title">其他服务</h3><div class="footer-links"><a class="footer-item" target="_blank" rel="noopener" href="https://search.mc-sep.top/" title="Sep's Search">Sep's Search</a></div></div><div class="footer-group"><div class="footer-title-group"><h3 class="footer-title">友链</h3><button class="random-friends-btn" data-solitude-action="randomLinksList" title="友链" heotip="友链"><i class="solitude fas fa-arrows-rotate"></i></button></div><div class="footer-links" id="friend-links-in-footer"></div></div></div></div><div id="footer-bar"><div class="footer-bar-links"><div class="footer-bar-left"><div class="copyright">© 2023 - 2026 By<a class="footer-bar-link" href="/" title="Sep">Sep</a></div><div class="beian-group"><div><a class="footer-bar-link" target="_blank" rel="noopener" href="https://icp.gov.moe/?keyword=20249023" title="萌ICP备20249023号" heotip="萌ICP备20249023号"><div><img class="beian-icon" src= "" data-lazy-src="https://icp.gov.moe/images/ico64.png" alt="萌ICP备20249023号"></div><span class="beian-name">萌ICP备20249023号</span></a><a class="footer-bar-link" target="_blank" rel="noopener" href="https://icp.redcha.cn/beian/ICP-2025080128.html" title="茶ICP备2025080128号" heotip="茶ICP备2025080128号"><span class="beian-name">茶ICP备2025080128号</span></a></div><a class="footer-bar-link" target="_blank" rel="noopener" href="https://hexo.io/" title="框架：Hexo" heotip="框架：Hexo">框架：Hexo</a><a class="footer-bar-link" target="_blank" rel="noopener" href="https://github.com/everfu/hexo-theme-solitude" title="主题：Solitude" heotip="主题：Solitude">主题：Solitude</a></div></div><div><div class="footer-bar-right"><a class="footer-bar-link" href="/atom.xml" title="订阅" heotip="订阅">订阅</a><a class="footer-bar-link" target="_blank" rel="noopener" href="https://solitude.js.org/" title="主题" heotip="主题">主题</a><a class="footer-bar-link" target="_blank" rel="noopener" href="https://hexo.io/" title="Hexo" heotip="Hexo">Hexo</a></div></div></div></div><div><div class="comment-barrage needEndHide"></div></div></footer></div><div><div id="rightMenu"><div class="rightMenu-group rightMenu-small"><div class="rightMenu-item" id="menu-backward"><i class="solitude fas fa-arrow-left"></i></div><div class="rightMenu-item" id="menu-forward"><i class="solitude fas fa-arrow-right"></i></div><div class="rightMenu-item" id="menu-refresh"><i class="solitude fas fa-arrows-rotate"></i></div><div class="rightMenu-item" id="menu-top"><i class="solitude fas fa-arrow-up"></i></div></div><div class="rightMenu-group rightMenu-line rightMenuPlugin"><div class="rightMenu-item" id="menu-copytext" title="复制选中文字" heotip="复制选中文字"><i class="solitude fas fa-clone"></i><span>复制选中文字</span></div><div class="rightMenu-item" id="menu-pastetext" title="粘贴文字" heotip="粘贴文字"><i class="solitude fas fa-clipboard"></i><span>粘贴文字</span></div><div class="rightMenu-item" id="menu-commenttext" title="引用到评论" heotip="引用到评论"><i class="solitude fas fa-comment-medical"></i><span>引用到评论</span></div><div class="rightMenu-item" id="menu-newwindow" title="在新窗口打开" heotip="在新窗口打开"><i class="solitude far fa-window-maximize"></i><span>在新窗口打开</span></div><div class="rightMenu-item" id="menu-copylink" title="复制链接地址" heotip="复制链接地址"><i class="solitude fas fa-link"></i><span>复制链接地址</span></div><div class="rightMenu-item" id="menu-copyimg" title="复制此图片" heotip="复制此图片"><i class="solitude fas fa-clone"></i><span>复制此图片</span></div><div class="rightMenu-item" id="menu-downloadimg" title="下载此图片" heotip="下载此图片"><i class="solitude fas fa-cloud-arrow-down"></i><span>下载此图片</span></div><div class="rightMenu-item" id="menu-search" title="站内搜索" heotip="站内搜索"><i class="solitude fas fa-magnifying-glass"></i><span>站内搜索</span></div></div><div class="rightMenu-group rightMenu-line rightMenuOther"><div class="rightMenu-item" id="menu-randomPost" data-solitude-action="runConfiguredAction" data-solitude-value="Solitude.randomPost()" title="随机文章" heotip="随机文章"><i class="solitude fas fa-tower-broadcast"></i><span>随机文章</span></div><div class="rightMenu-item" data-solitude-action="runConfiguredAction" data-solitude-value="pjax.loadUrl('/categories/')" title="全部分类" heotip="全部分类"><i class="solitude fas fa-clone"></i><span>全部分类</span></div><div class="rightMenu-item" data-solitude-action="runConfiguredAction" data-solitude-value="pjax.loadUrl('/tags/')" title="全部标签" heotip="全部标签"><i class="solitude fas fa-tags"></i><span>全部标签</span></div></div><div class="rightMenu-group rightMenu-line rightMenuOther"><div class="rightMenu-item" id="menu-commentBarrage" data-solitude-action="switchCommentBarrage" title="关闭热评" heotip="关闭热评"><i class="solitude fas fa-comment"></i><span class="menu-commentBarrage-text">关闭热评</span></div><div class="rightMenu-item" id="menu-darkmode" data-solitude-action="switchDarkMode"><i class="solitude fas fa-circle-half-stroke"></i><span class="menu-darkmode-text" title="深色模式" heotip="深色模式">深色模式</span></div><div class="rightMenu-item" id="menu-translate"><i class="solitude fas fa-language"></i><span title="转为繁体" heotip="转为繁体">转为繁体</span></div></div></div><div id="rightmenu-mask"></div></div><div><!-- Critical scripts loaded synchronously--><script src="/js/utils.js?v=4.0.0"></script><!-- Non-critical scripts loaded asynchronously--><script defer src="/js/third_party/waterfall.min.js?v=4.0.0"></script><script src="https://fastly.jsdelivr.net/npm/pjax@0.2.8/pjax.min.js"></script><!-- Feature-specific scripts loaded asynchronously--><script async src="https://fastly.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><script defer src="https://fastly.jsdelivr.net/npm/typeit@8.8.7/dist/index.umd.min.js"></script><!-- UI enhancement scripts--><script src="https://fastly.jsdelivr.net/npm/vanilla-lazyload@19.1.3/dist/lazyload.iife.min.js"></script><script defer src="https://fastly.jsdelivr.net/npm/node-snackbar@0.1.16/dist/snackbar.min.js"></script><!-- Music player scripts--><script>var meting_api = 'https://meting.qjqq.cn/?server=:server&type=:type&id=:id&auth=:auth&r=:r';</script><script defer src="https://fastly.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script><script defer src="https://fastly.jsdelivr.net/npm/meting@2.0.2/dist/Meting.min.js"></script><!-- Cover color processing scripts--><script defer src="https://fastly.jsdelivr.net/npm/colorthief@3.4.0/dist/umd/color-thief.global.min.js"></script><script>window.paceOptions = {
+  restartOnPushState: false
+}
+
+Solitude.addGlobalFn('pjaxSend', () => {
+  Pace.restart()
+}, 'pace_restart')
+</script><script src="https://fastly.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><!-- Search functionality--><!-- Main module dynamically imports enabled first-party features.--><script type="module" src="/js/main.js?v=4.0.0"></script><script src="/java/uptime-status.js"></script><script defer type="text/javascript" src="/custom/dayalert/sweetalert2.all.js"></script><script defer src="/custom/dayalert/day.js"></script><script defer src="/js/md-settings.js"></script><div class="js-pjax"><script defer pjax src="https://fastly.jsdelivr.net/npm/busuanzi@2.3.0/bsz.pure.mini.min.js"></script></div></div><!-- pjax--><script>function initPjax() {
+    if (typeof Pjax === 'undefined') {
+        setTimeout(initPjax, 100);
+        return;
+    }
+
+    const instance = new Pjax({
+        elements: 'a:not([target="_blank"])',
+        selectors: ["title","#body-wrap","#site-config","meta[name=\"description\"]",".js-pjax","meta[property^=\"og:\"]","#config-diff",".rs_show",".rs_hide"],
+        cacheBust: false,
+        analytics: false,
+        scrollRestoration: false
+    })
+
+    Solitude.pjax = instance;
+
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+        const newScript = document.createElement('script')
+        const content = item.text || item.textContent || item.innerHTML || ""
+        Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+        newScript.appendChild(document.createTextNode(content))
+        item.parentNode.replaceChild(newScript, item)
+    })
+
+    document.addEventListener('pjax:send', () => {
+        document.dispatchEvent(new CustomEvent('solitude:beforeNavigate'))
+        Solitude.disposePage?.()
+        Object.values(window.globalFn?.pjax || {}).forEach(dispose => dispose())
+        if (window.globalFn) window.globalFn.pjax = {}
+    })
+
+    document.addEventListener('pjax:complete', async () => {
+        await Solitude.refresh()
+
+        document.querySelectorAll('script[data-pjax]').forEach(item => {
+            const newScript = document.createElement('script')
+            const content = item.text || item.textContent || item.innerHTML || ""
+            Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+            newScript.appendChild(document.createTextNode(content))
+            item.parentNode.replaceChild(newScript, item)
+        })
+
+        Solitude.config.lazyload.enable && window.lazyLoadInstance?.update()
+        document.dispatchEvent(new CustomEvent('solitude:afterNavigate', {
+            detail: {page: Solitude.page}
+        }))
+
+    })
+
+    document.addEventListener('pjax:error', (e) => {
+        if (e.request.status === 404) {
+            Solitude.navigate('/404.html')
+        }
+    })
+}
+
+// 初始化 Pjax
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPjax);
+} else {
+    initPjax();
+}</script><!-- google adsense--><div id="local-search"><div class="search-dialog" role="dialog" aria-modal="true" aria-labelledby="local-search-title"><nav class="search-nav"><span class="search-dialog-title" id="local-search-title">搜索</span><button class="search-close-button" type="button" aria-label="关闭搜索"><i class="solitude fas fa-xmark"></i></button></nav><div class="search-wrap"><div class="search-box"><input class="search-box-input" id="search-input" type="search" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="输入关键词快速查找" aria-label="输入关键词快速查找"></div><div id="search-suggestions" aria-label="热门搜索"><button class="tag-list" type="button" data-query="Hexo">Hexo</button></div><ul id="search-results" hidden></ul><div id="search-pagination"></div><div id="search-tips"></div></div></div><div id="search-mask"></div></div><script>"use strict";if("serviceWorker"in navigator){navigator.serviceWorker.register("service-worker.js").then((function(reg){reg.onupdatefound=function(){var installingWorker=reg.installing;installingWorker.onstatechange=function(){switch(installingWorker.state){case"installed":if(navigator.serviceWorker.controller){console.log("New or updated content is available.")}else{console.log("Content is now available offline!")}break;case"redundant":console.error("The installing service worker became redundant.");break}}}}))["catch"]((function(e){console.error("Error during service worker registration:",e)}))}</script><script async>window.onload=function(){var a=document.createElement('script'),b=document.getElementsByTagName('script')[0];a.type='text/javascript',a.async=!0,a.src='/sw-register.js?v='+Date.now(),b.parentNode.insertBefore(a,b)};</script><script>"use strict";if("serviceWorker"in navigator){navigator.serviceWorker.register("service-worker.js").then((function(reg){reg.onupdatefound=function(){var installingWorker=reg.installing;installingWorker.onstatechange=function(){switch(installingWorker.state){case"installed":if(navigator.serviceWorker.controller){console.log("New or updated content is available.")}else{console.log("Content is now available offline!")}break;case"redundant":console.error("The installing service worker became redundant.");break}}}}))["catch"]((function(e){console.error("Error during service worker registration:",e)}))}</script><script async>window.onload=function(){var a=document.createElement('script'),b=document.getElementsByTagName('script')[0];a.type='text/javascript',a.async=!0,a.src='/sw-register.js?v='+Date.now(),b.parentNode.insertBefore(a,b)};</script></body></html>

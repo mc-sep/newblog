@@ -1,0 +1,1298 @@
+/* ============================================================
+   Material You (Material Design 3) — Green
+   为 hexo-theme-solitude 注入 Android Material You 绿色视觉
+   ------------------------------------------------------------
+   设计要点：
+   1. 色调化表面（tinted surface）：所有灰阶都带绿调，不是中性灰
+   2. 大圆角 + 药丸按钮（shape scale: 8/12/16/24/28/999）
+   3. 状态层（state layer）：hover 用容器色而非纯主色填充
+   4. 柔和 elevation 阴影（低透明、大扩散、绿色调）
+   5. 暗色模式用亮绿 primary + 深墨绿 onPrimary 保证可读性
+   ============================================================ */
+
+/* ---------- 1. M3 形状与状态 token ---------- */
+:root {
+  --md-shape-xs: 8px;
+  --md-shape-sm: 12px;
+  --md-shape-md: 16px;
+  --md-shape-lg: 24px;
+  --md-shape-xl: 28px;
+  --md-shape-full: 999px;
+}
+
+/* ---------- 2. 浅色模式色板（M3 Green tonal palette） ---------- */
+html[data-theme="light"] {
+  /* 表面层级：background < surface < surfaceContainer */
+  --efu-background: #F4F9EE;
+  --efu-card-bg: #FCFEF7;
+  --efu-secondbg: #EDF4E3;
+  --efu-card-border: #DCE7CD;
+
+  /* 文字 */
+  --efu-fontcolor: #1A1D16;
+  --efu-secondtext: #54604A;
+  --efu-secondbg-bg: #EDF4E3;
+
+  /* 玻璃/遮罩（导航栏、胶囊） */
+  --efu-maskbg: rgba(252, 254, 247, 0.62);
+  --efu-maskbgdeep: rgba(252, 254, 247, 0.88);
+
+  /* 形状 */
+  --radius: 16px;
+
+  /* 柔和 elevation 阴影 */
+  --efu-shadow-black: 0 6px 20px -8px rgba(46, 70, 32, 0.16);
+  --efu-shadow-border: 0 6px 16px -6px rgba(46, 70, 32, 0.12);
+  --efu-shadow-glass: 0 10px 36px -14px rgba(46, 70, 32, 0.22);
+  --efu-shadow-main: 0 6px 18px -6px rgba(46, 125, 50, 0.42);
+
+  /* 状态层与容器（M3 state layer / container） */
+  --efu-ahoverbg: #EFF6E7;
+  --md-container: #E4F2D9;
+  --md-container-text: #1B3D0F;
+  --md-state-layer: rgba(46, 125, 50, 0.08);
+  --md-state-pressed: rgba(46, 125, 50, 0.12);
+}
+
+/* ---------- 3. 暗色模式色板 ---------- */
+html[data-theme="dark"] {
+  --efu-background: #10140F;
+  --efu-card-bg: #191E17;
+  --efu-secondbg: #232A20;
+  --efu-card-border: #313A2C;
+
+  --efu-fontcolor: #E3E8DC;
+  --efu-secondtext: #A9B5A0;
+  --efu-secondbg-bg: #232A20;
+
+  --efu-maskbg: rgba(16, 20, 15, 0.62);
+  --efu-maskbgdeep: rgba(16, 20, 15, 0.9);
+
+  --radius: 16px;
+
+  --efu-shadow-black: 0 6px 20px -8px rgba(0, 0, 0, 0.52);
+  --efu-shadow-border: 0 6px 16px -6px rgba(0, 0, 0, 0.4);
+  --efu-shadow-glass: 0 10px 36px -14px rgba(0, 0, 0, 0.6);
+  --efu-shadow-main: 0 6px 18px -6px rgba(129, 199, 132, 0.3);
+
+  --efu-ahoverbg: #1F261D;
+  --md-container: #2A3826;
+  --md-container-text: #C3E6B8;
+  --md-state-layer: rgba(129, 199, 132, 0.08);
+  --md-state-pressed: rgba(129, 199, 132, 0.12);
+}
+
+/* ---------- 4. 圆角体系：卡片大圆角 ---------- */
+.card-widget,
+.console-card,
+.recent-post-item,
+.article-container,
+#post #pagination,
+.console-card-group-left,
+.console-card-group-right {
+  border-radius: var(--md-shape-lg) !important;
+}
+
+/* ---------- 5. 药丸按钮（pill） ---------- */
+.banner-button,
+.banner-button-group a,
+.console-btn-item span,
+.card-tag-cloud a,
+#pagination a,
+.pagination a,
+#post #pagination a,
+#nav a.site-page,
+#nav a,
+#blog_name,
+#nav-right,
+#page-name,
+#menus > div.menus_items > div > a,
+#menus div.menus_items,
+.nav-button a,
+#search-button a {
+  border-radius: var(--md-shape-full) !important;
+  transition:
+    background-color 0.22s cubic-bezier(0.2, 0, 0, 1),
+    color 0.22s cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 0.22s cubic-bezier(0.2, 0, 0, 1),
+    transform 0.15s cubic-bezier(0.2, 0, 0, 1) !important;
+}
+
+/* 按钮按下反馈（M3 触感） */
+.banner-button:active,
+.console-btn-item span:active,
+.card-tag-cloud a:active,
+#nav a:active {
+  transform: scale(0.96);
+}
+
+/* ---------- 6. 状态层：hover 用容器色，而非硬填主色 ---------- */
+.card-tag-cloud a:hover {
+  background: var(--md-container) !important;
+  color: var(--md-container-text) !important;
+  box-shadow: none !important;
+}
+
+/* 控制台按钮：hover 保持主色（filled 风格），暗色自动配深字 */
+.console-btn-item:hover span {
+  background: var(--efu-main) !important;
+  color: var(--efu-nav-hover-text) !important;
+  box-shadow: var(--efu-shadow-main) !important;
+}
+
+/* ---------- 7. 暗色模式：亮绿主色底必须用深字 ---------- */
+html[data-theme="dark"] .console-btn-item:hover span,
+html[data-theme="dark"] .console-btn-item.on span,
+html[data-theme="dark"] .card-tag-cloud a:hover,
+html[data-theme="dark"] #pagination a:hover,
+html[data-theme="dark"] .banner-button:hover {
+  color: var(--efu-nav-hover-text) !important;
+}
+
+/* ---------- 8. 导航胶囊与菜单项统一 M3 观感 ---------- */
+#page-header.nav-fixed #blog_name,
+#page-header.nav-fixed #nav-right,
+#page-header.nav-fixed #page-name,
+#page-header.nav-fixed div.menus_items {
+  border: 1px solid var(--efu-card-border) !important;
+  background: linear-gradient(
+    to bottom,
+    var(--efu-maskbg),
+    var(--efu-maskbgdeep)
+  ) !important;
+}
+
+/* 菜单项 hover：主色填充 + 药丸 */
+.menus_item:hover > a.site-page,
+.nav-fixed .menus_item:hover > a.site-page {
+  background: var(--efu-main) !important;
+  color: var(--efu-nav-hover-text) !important;
+  box-shadow: var(--efu-shadow-main) !important;
+}
+
+/* ---------- 9. 卡片：M3 描边 + 无重阴影 ---------- */
+.card-widget {
+  border: 1px solid var(--efu-card-border) !important;
+  box-shadow: none !important;
+  transition:
+    box-shadow 0.28s cubic-bezier(0.2, 0, 0, 1),
+    border-color 0.28s,
+    transform 0.28s !important;
+}
+
+.card-widget:hover {
+  box-shadow: var(--efu-shadow-black) !important;
+  border-color: var(--efu-main) !important;
+}
+
+/* ---------- 10. 链接与文字选中 ---------- */
+::selection {
+  background: var(--md-container);
+  color: var(--md-container-text);
+}
+
+/* 滚动条染绿 */
+::-webkit-scrollbar-thumb {
+  background: rgba(46, 125, 50, 0.35) !important;
+  border-radius: var(--md-shape-full);
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: rgba(129, 199, 132, 0.32) !important;
+}
+
+/* ---------- 11. 代码块与引用：轻微绿调 ---------- */
+html[data-theme="light"] {
+  --efu-post-blockquote-bg: #F1F7EA;
+  --efu-post-tabs-bg: #EFF5E8;
+  --efu-card-btn-bg: #E9F2E0;
+}
+
+html[data-theme="dark"] {
+  --efu-post-blockquote-bg: #141A12;
+  --efu-post-tabs-bg: #1B211A;
+  --efu-card-btn-bg: #242C21;
+}
+
+/* ---------- 12. 控制台遮罩：绿色调玻璃（性能友好，不 blur） ---------- */
+#console.show .console-mask {
+  background: rgba(30, 45, 24, 0.28);
+}
+
+html[data-theme="dark"] #console.show .console-mask {
+  background: rgba(8, 12, 8, 0.52);
+}
+
+/* ---------- 13. 分页/标签描边统一 ---------- */
+#post #pagination {
+  border-color: var(--efu-card-border) !important;
+  overflow: hidden;
+}
+
+/* ---------- 14. 搜索框（M3 pill + 描边） ---------- */
+.search-box,
+.search-wrap {
+  border-radius: var(--md-shape-full) !important;
+  background: var(--efu-card-bg) !important;
+  border: 1px solid var(--efu-card-border) !important;
+  transition: border-color 0.22s, box-shadow 0.22s !important;
+}
+
+.search-box:focus-within,
+.search-wrap:focus-within {
+  border-color: var(--efu-main) !important;
+  box-shadow: 0 0 0 3px var(--md-state-layer) !important;
+}
+
+.search-box-input {
+  border-radius: var(--md-shape-full) !important;
+  background: transparent !important;
+}
+
+.search-close-button,
+.search-nav a {
+  border-radius: var(--md-shape-full) !important;
+  transition: background-color 0.2s, color 0.2s !important;
+}
+
+.search-close-button:hover,
+.search-nav a:hover {
+  background: var(--md-container) !important;
+  color: var(--md-container-text) !important;
+}
+
+.search-dialog {
+  border-radius: var(--md-shape-xl) !important;
+}
+
+/* ---------- 15. 右下角悬浮按钮 ---------- */
+#rightside > div > a,
+#rightside .item,
+#rightside > div > button {
+  border-radius: var(--md-shape-full) !important;
+  transition: background-color 0.2s, color 0.2s, transform 0.15s !important;
+}
+
+#rightside > div > a:hover,
+#rightside .item:hover {
+  background: var(--md-container) !important;
+  color: var(--md-container-text) !important;
+}
+
+#rightside > div > a:active,
+#rightside .item:active {
+  transform: scale(0.94);
+}
+
+/* ---------- 16. 页脚社交按钮 ---------- */
+.footer-group a,
+.footer-group .footer-item {
+  border-radius: var(--md-shape-full) !important;
+  transition: background-color 0.2s, color 0.2s !important;
+}
+
+.footer-group a:hover {
+  background: var(--md-container) !important;
+  color: var(--md-container-text) !important;
+}
+
+/* ============================================================
+   17. 本地壁纸（Android 16 风格换壁纸）
+   ------------------------------------------------------------
+   壁纸通过 JS 写入 --md-wallpaper（内存变量），刷新即失效，
+   因此这里只负责「有壁纸时怎么显示」，不涉及持久化。
+   ============================================================ */
+
+/* 壁纸图层：独立固定层，置于内容之下，opacity 由滑块控制
+   放在独立层而不是 body 背景上，才能做 0%~100% 的透明度过渡 */
+.md-wall-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  opacity: 1;
+  overflow: hidden;
+}
+
+/* 视频壁纸铺满图层；muted + playsinline 保证移动端能自动播放 */
+.md-wall-layer video,
+.md-wall-layer canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  background: transparent;
+}
+
+/* 帧率限制时由 canvas 覆盖在视频上，视频被遮挡后合成器不再重绘 */
+.md-wall-layer canvas {
+  z-index: 1;
+}
+
+/* 壁纸状态下表面转为半透明，让壁纸自然透出（M3 translucent surface） */
+html.has-wallpaper[data-theme="light"] {
+  --efu-card-bg: rgba(252, 254, 247, 0.88);
+  --efu-secondbg: rgba(237, 244, 227, 0.84);
+  --efu-maskbg: rgba(252, 254, 247, 0.7);
+  --efu-maskbgdeep: rgba(252, 254, 247, 0.93);
+}
+
+html.has-wallpaper[data-theme="dark"] {
+  --efu-card-bg: rgba(25, 30, 23, 0.88);
+  --efu-secondbg: rgba(35, 42, 32, 0.86);
+  --efu-maskbg: rgba(16, 20, 15, 0.72);
+  --efu-maskbgdeep: rgba(16, 20, 15, 0.94);
+}
+
+/* 首页右侧主题色栏目也跟着半透明 */
+html.has-wallpaper .home-center-right {
+  background: var(--efu-theme);
+}
+
+@supports (background: color-mix(in srgb, red 50%, transparent)) {
+  html.has-wallpaper .home-center-right {
+    background: color-mix(in srgb, var(--efu-theme) 82%, transparent);
+  }
+}
+
+/* ============================================================
+   18. 设置面板（Android 16 Settings 布局）
+   ============================================================ */
+
+.md-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  visibility: hidden;
+  /* 关闭时等过渡跑完再隐藏，保证退出动画可见 */
+  transition: visibility 0s linear 0.28s;
+}
+
+.md-panel.is-open {
+  visibility: visible;
+  transition: visibility 0s linear 0s;
+}
+
+.md-panel [hidden] {
+  display: none !important;
+}
+
+/* 壁纸 / 遮罩 */
+.md-panel-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 34, 18, 0.44);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+html[data-theme="dark"] .md-panel-scrim {
+  background: rgba(4, 8, 4, 0.68);
+}
+
+.md-panel.is-open .md-panel-scrim {
+  opacity: 1;
+}
+
+/* 面板主体 */
+.md-panel-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 860px;
+  max-height: min(680px, 86vh);
+  background: #FBFDF6;
+  border: 1px solid var(--efu-card-border);
+  border-radius: var(--md-shape-xl);
+  box-shadow: 0 24px 64px -28px rgba(24, 40, 16, 0.46);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(14px) scale(0.985);
+  transition:
+    opacity 0.2s ease,
+    transform 0.26s cubic-bezier(0.2, 0, 0, 1);
+}
+
+html[data-theme="dark"] .md-panel-sheet {
+  background: #1B2019;
+}
+
+.md-panel.is-open .md-panel-sheet {
+  opacity: 1;
+  transform: none;
+}
+
+/* 顶栏 */
+.md-panel-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--efu-card-border);
+}
+
+.md-panel-bar h2 {
+  flex: 1;
+  margin: 0 0 0 6px;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--efu-fontcolor);
+}
+
+.md-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: var(--md-shape-full);
+  background: transparent;
+  color: var(--efu-fontcolor);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.15s;
+}
+
+.md-icon-btn:hover {
+  background: var(--md-state-layer);
+}
+
+.md-icon-btn:active {
+  transform: scale(0.92);
+}
+
+/* 双栏：左侧大选项 / 右侧详情 */
+.md-panel-body {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.md-panel-nav {
+  padding: 12px;
+  border-right: 1px solid var(--efu-card-border);
+  overflow-y: auto;
+}
+
+.md-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  border-radius: var(--md-shape-lg);
+  background: transparent;
+  color: var(--efu-fontcolor);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.md-nav-item:hover {
+  background: var(--efu-ahoverbg);
+}
+
+.md-nav-item.is-active {
+  background: var(--md-container);
+  color: var(--md-container-text);
+}
+
+.md-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--md-shape-full);
+  background: var(--efu-secondbg);
+  color: var(--efu-main);
+  font-size: 16px;
+}
+
+.md-nav-item.is-active .md-nav-icon {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+html[data-theme="dark"] .md-nav-item.is-active .md-nav-icon {
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.md-nav-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.md-nav-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.md-nav-sub {
+  font-size: 12px;
+  line-height: 1.3;
+  opacity: 0.7;
+}
+
+.md-nav-arrow {
+  flex: 0 0 auto;
+  font-size: 11px;
+  opacity: 0.5;
+}
+
+/* 右侧详情 */
+.md-panel-pane {
+  padding: 22px 24px 26px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.md-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--efu-card-border);
+  border-radius: var(--md-shape-lg);
+  background: var(--efu-secondbg);
+}
+
+.md-item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 相邻列表项之间留出间距（显示分类里有两个开关） */
+.md-item + .md-item {
+  margin-top: 10px;
+}
+
+.md-item-title {
+  margin: 0 0 5px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--efu-fontcolor);
+}
+
+.md-item-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--efu-secondtext);
+}
+
+.md-item-action {
+  flex: 0 0 auto;
+}
+
+/* M3 开关（深色模式 / 电子书模式） */
+.md-switch {
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--efu-card-border);
+  border-radius: var(--md-shape-full);
+  background: var(--efu-secondbg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.25s,
+    border-color 0.25s;
+}
+
+.md-switch-thumb {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  border-radius: 50%;
+  background: var(--efu-secondtext);
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0, 0, 1),
+    background-color 0.25s;
+}
+
+.md-switch.is-on {
+  background: var(--efu-main);
+  border-color: transparent;
+}
+
+.md-switch.is-on .md-switch-thumb {
+  transform: translateX(20px);
+  background: var(--efu-nav-hover-text);
+}
+
+.md-switch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--md-state-layer);
+}
+
+/* 电子书模式：降低饱和度 + 提高对比，保留一点色彩层次
+   这里用 backdrop-filter 而不是 filter：filter 会让元素成为 fixed 后代的包含块，
+   导航栏 / 悬浮按钮 / 壁纸层滚动时会错位；backdrop-filter 只处理元素背后的画面，没有这个副作用。
+   saturate / contrast 是逐像素颜色矩阵运算，成本远低于 blur。 */
+.md-ebook-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  display: none;
+  background: transparent;
+  -webkit-backdrop-filter: saturate(0.32) contrast(1.18);
+  backdrop-filter: saturate(0.32) contrast(1.18);
+  pointer-events: none;
+}
+
+html.md-ebook .md-ebook-layer {
+  display: block;
+}
+
+/* 不支持 backdrop-filter 的浏览器退回纯去色的混合层 */
+@supports not ((-webkit-backdrop-filter: saturate(0.32)) or (backdrop-filter: saturate(0.32))) {
+  .md-ebook-layer {
+    background: #808080;
+    mix-blend-mode: saturation;
+  }
+}
+
+/* 网页亮度：黑色遮罩压暗，只影响这个页面 */
+.md-dim-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 99991;
+  display: none;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s linear;
+}
+
+/* 按钮 */
+.md-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--md-shape-full);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s,
+    filter 0.2s;
+}
+
+.md-btn i {
+  font-size: 13px;
+}
+
+.md-btn-filled {
+  background: var(--efu-main);
+  color: var(--efu-nav-hover-text);
+  box-shadow: var(--efu-shadow-main);
+}
+
+.md-btn-filled:hover {
+  filter: brightness(1.06);
+}
+
+.md-btn-filled:active {
+  transform: scale(0.97);
+}
+
+.md-btn-text {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--efu-card-border);
+  background: transparent;
+  color: var(--efu-main);
+  font-size: 13px;
+}
+
+.md-btn-text:hover {
+  background: var(--md-state-layer);
+}
+
+/* 网络壁纸输入行 */
+.md-url-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.md-textfield {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--efu-card-border);
+  border-radius: var(--md-shape-full);
+  background: var(--efu-card-bg);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.md-textfield i {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--efu-secondtext);
+}
+
+.md-textfield:focus-within {
+  border-color: var(--efu-main);
+  box-shadow: 0 0 0 3px var(--md-state-layer);
+}
+
+.md-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--efu-fontcolor);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.md-input::placeholder {
+  color: var(--efu-secondtext);
+  opacity: 0.82;
+}
+
+.md-btn-tonal {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--md-container);
+  color: var(--md-container-text);
+  font-size: 13.5px;
+}
+
+.md-btn-tonal:hover {
+  filter: brightness(0.97);
+}
+
+.md-btn-tonal:active {
+  transform: scale(0.97);
+}
+
+.md-url-hint {
+  margin: 8px 2px 0;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--efu-secondtext);
+  word-break: break-word;
+}
+
+/* 分类面板（切换显隐） */
+.md-pane[hidden] {
+  display: none !important;
+}
+
+.md-section-title {
+  margin: 20px 2px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--efu-secondtext);
+}
+
+.md-pane > .md-section-title:first-child {
+  margin-top: 0;
+}
+
+/* 标题紧跟滑块卡片时收紧间距 */
+.md-section-title + .md-slider-item {
+  margin-top: 0;
+}
+
+/* 小号胶囊按钮（如「无限制」） */
+.md-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--efu-card-border);
+  border-radius: var(--md-shape-full);
+  background: transparent;
+  color: var(--efu-fontcolor);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.15s;
+}
+
+.md-chip:hover {
+  background: var(--efu-ahoverbg);
+}
+
+.md-chip:active {
+  transform: scale(0.96);
+}
+
+.md-chip.is-on {
+  background: var(--efu-main);
+  border-color: transparent;
+  color: var(--efu-nav-hover-text);
+}
+
+/* 滑块的刻度行 */
+.md-slider-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -4px 0 4px;
+}
+
+.md-scale {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--efu-secondtext);
+}
+
+/* 不透明度滑块（仅在设置壁纸后出现） */
+.md-slider-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 14px 18px 12px;
+  border: 1px solid var(--efu-card-border);
+  border-radius: var(--md-shape-lg);
+  background: var(--efu-secondbg);
+}
+
+.md-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.md-slider-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--efu-fontcolor);
+}
+
+.md-slider-value {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--efu-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.md-slider-hint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--efu-secondtext);
+}
+
+.md-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 10px 0 2px;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  --md-fill: 100%;
+  --md-track: rgba(84, 96, 74, 0.26);
+}
+
+html[data-theme="dark"] .md-slider {
+  --md-track: rgba(169, 181, 160, 0.28);
+}
+
+.md-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  margin-top: 12px;
+  border-radius: var(--md-shape-full);
+  background: linear-gradient(
+    to right,
+    var(--efu-main) 0%,
+    var(--efu-main) var(--md-fill),
+    var(--md-track) var(--md-fill),
+    var(--md-track) 100%
+  );
+}
+
+.md-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--efu-main);
+  box-shadow: 0 2px 8px rgba(24, 40, 16, 0.32);
+  transition: transform 0.15s ease;
+}
+
+.md-slider:active::-webkit-slider-thumb {
+  transform: scale(1.14);
+}
+
+.md-slider::-moz-range-track {
+  height: 4px;
+  border-radius: var(--md-shape-full);
+  background: var(--md-track);
+}
+
+.md-slider::-moz-range-progress {
+  height: 4px;
+  border-radius: var(--md-shape-full);
+  background: var(--efu-main);
+}
+
+.md-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--efu-main);
+  box-shadow: 0 2px 8px rgba(24, 40, 16, 0.32);
+}
+
+.md-slider:focus-visible {
+  outline: none;
+}
+
+.md-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 6px var(--md-state-layer);
+}
+
+/* 无限制状态下禁用滑块 */
+.md-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.md-slider:disabled::-webkit-slider-thumb {
+  box-shadow: none;
+}
+
+/* 预览卡 */
+.md-wall-card {
+  margin-top: 18px;
+  border: 1px solid var(--efu-card-border);
+  border-radius: var(--md-shape-lg);
+  overflow: hidden;
+}
+
+.md-wall-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+.md-wall-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--efu-secondtext);
+}
+
+.md-wall-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 186px;
+  border-top: 1px solid var(--efu-card-border);
+  background: var(--efu-secondbg);
+  overflow: hidden;
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+
+.md-wall-preview.is-drop {
+  background: var(--md-container);
+  box-shadow: inset 0 0 0 2px var(--efu-main);
+}
+
+.md-wall-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.md-wall-preview video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+/* display:block/flex 会盖掉 UA 的 [hidden]，这里补回来 */
+.md-wall-layer video[hidden],
+.md-wall-layer canvas[hidden],
+.md-wall-preview video[hidden],
+.md-wall-preview img[hidden],
+.md-wall-empty[hidden],
+.md-slider-item[hidden] {
+  display: none;
+}
+
+.md-wall-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--efu-secondtext);
+  font-size: 13px;
+}
+
+.md-wall-empty i {
+  font-size: 26px;
+  opacity: 0.55;
+}
+
+/* 底部说明 */
+.md-foot-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 2px 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--efu-secondtext);
+}
+
+.md-foot-note i {
+  margin-top: 3px;
+  opacity: 0.75;
+}
+
+/* 面板打开时锁定页面滚动 */
+html.md-panel-lock,
+body.md-panel-lock {
+  overflow: hidden;
+}
+
+/* 轻提示 */
+.md-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 46px;
+  z-index: 100050;
+  max-width: calc(100vw - 40px);
+  padding: 12px 20px;
+  border-radius: var(--md-shape-full);
+  background: #2A3325;
+  color: #F2F7EC;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+  box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 14px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+html[data-theme="dark"] .md-toast {
+  background: #E6EFDD;
+  color: #1A2216;
+}
+
+.md-toast.is-show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ============================================================
+   19. 设置面板移动端适配
+   ============================================================ */
+
+@media screen and (max-width: 768px) {
+  .md-panel {
+    padding: 0;
+  }
+
+  .md-panel-sheet {
+    max-width: none;
+    max-height: none;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+  }
+
+  .md-panel-bar {
+    padding: 8px 8px 8px 10px;
+    padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  }
+
+  .md-panel-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .md-panel-nav {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    border-right: none;
+    border-bottom: 1px solid var(--efu-card-border);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .md-nav-item {
+    width: auto;
+    flex: 0 0 auto;
+    padding: 8px 16px 8px 8px;
+    border-radius: var(--md-shape-full);
+  }
+
+  .md-nav-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+
+  .md-nav-arrow {
+    display: none;
+  }
+
+  .md-panel-pane {
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .md-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .md-item-action {
+    width: 100%;
+  }
+
+  /* 开关类设置项保持「标题 + 开关」同一行，别被上面的竖排规则拆开 */
+  .md-item-switch {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .md-item-switch .md-item-action {
+    width: auto;
+  }
+
+  .md-switch {
+    width: 56px;
+    height: 34px;
+  }
+
+  .md-switch-thumb {
+    width: 26px;
+    height: 26px;
+    margin-top: -13px;
+  }
+
+  .md-switch.is-on .md-switch-thumb {
+    transform: translateX(22px);
+  }
+
+  .md-btn-filled {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  /* 手机上链接输入改成上下排列，按钮全宽好点 */
+  .md-url-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .md-btn-tonal {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .md-slider-item {
+    padding: 12px 14px 10px;
+  }
+
+  .md-chip {
+    min-height: 36px;
+    padding: 0 16px;
+  }
+
+  .md-wall-preview {
+    height: 158px;
+  }
+
+  .md-toast {
+    bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media screen and (max-width: 380px) {
+  .md-panel-bar h2 {
+    font-size: 17px;
+  }
+
+  .md-wall-preview {
+    height: 130px;
+  }
+}
+
