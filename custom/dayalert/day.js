@@ -118,7 +118,10 @@ if ((y == 2023 && m == 12 && dd == 22) || (y == 2024 && m == 12 && dd == 21) || 
     }
 }
 
-var lunar = calendarFormatter.solar2lunar();
+// 农历库（calendarFormatter）未引入时给个空对象兜底，避免后续农历判断整段报错
+var lunar = typeof calendarFormatter !== "undefined"
+    ? calendarFormatter.solar2lunar()
+    : { IMonthCn: "", IDayCn: "" };
 
 //农历采用汉字计算，防止出现闰月导致问题
 

@@ -150,6 +150,8 @@ html[data-theme="dark"] .banner-button:hover {
 }
 
 /* ---------- 8. 导航胶囊与菜单项统一 M3 观感 ---------- */
+/* 底色浓度与模糊半径由设置面板的 --md-nav-alpha / --md-nav-blur 控制，
+   先写主题原来的渐变做兜底，支持 color-mix 的浏览器再按滑块取值 */
 #page-header.nav-fixed #blog_name,
 #page-header.nav-fixed #nav-right,
 #page-header.nav-fixed #page-name,
@@ -160,6 +162,9 @@ html[data-theme="dark"] .banner-button:hover {
     var(--efu-maskbg),
     var(--efu-maskbgdeep)
   ) !important;
+  background: color-mix(in srgb, var(--efu-card-bg) var(--md-nav-alpha, 75%), transparent) !important;
+  -webkit-backdrop-filter: blur(var(--md-nav-blur, 20px)) saturate(1.4) !important;
+  backdrop-filter: blur(var(--md-nav-blur, 20px)) saturate(1.4) !important;
 }
 
 /* 菜单项 hover：主色填充 + 药丸 */
@@ -411,7 +416,7 @@ html[data-theme="dark"] .md-panel-scrim {
   flex-direction: column;
   width: 100%;
   max-width: 860px;
-  max-height: min(680px, 86vh);
+  max-height: min(760px, 88vh);
   background: #FBFDF6;
   border: 1px solid var(--efu-card-border);
   border-radius: var(--md-shape-xl);
@@ -1031,6 +1036,11 @@ html[data-theme="dark"] .md-slider {
   border: 1px solid var(--efu-card-border);
   border-radius: var(--md-shape-lg);
   overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+
+.md-wall-card.is-drop {
+  box-shadow: inset 0 0 0 2px var(--efu-main);
 }
 
 .md-wall-head {
@@ -1047,43 +1057,132 @@ html[data-theme="dark"] .md-slider {
   color: var(--efu-secondtext);
 }
 
-.md-wall-preview {
+/* 壁纸库网格 */
+.md-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--efu-card-border);
+  background: var(--efu-secondbg);
+}
+
+.md-wall-grid:empty {
+  display: none;
+}
+
+.md-wall-tile {
   position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--efu-card-bg);
+  box-shadow: inset 0 0 0 1px var(--efu-card-border);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.md-wall-tile:hover {
+  transform: translateY(-1px);
+}
+
+.md-wall-tile.is-active {
+  box-shadow: 0 0 0 2px var(--efu-main);
+}
+
+.md-wall-tile img,
+.md-wall-tile video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.md-wall-tile img {
+  background: var(--efu-secondbg);
+}
+
+.md-wall-tile video {
+  background: #000;
+}
+
+.md-wall-badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 0 6px;
+  height: 18px;
+  line-height: 18px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 500;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+
+.md-wall-tile.is-active .md-wall-badge {
+  background: var(--efu-main);
+  color: var(--efu-card-bg);
+}
+
+.md-wall-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 13px;
+  color: #fff;
+  width: 26px;
+  height: 26px;
+  line-height: 26px;
+  text-align: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.md-wall-del {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 186px;
-  border-top: 1px solid var(--efu-card-border);
-  background: var(--efu-secondbg);
-  overflow: hidden;
-  transition: box-shadow 0.2s, background-color 0.2s;
+  font-size: 11px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.18s, background-color 0.18s;
 }
 
-.md-wall-preview.is-drop {
-  background: var(--md-container);
-  box-shadow: inset 0 0 0 2px var(--efu-main);
+.md-wall-tile:hover .md-wall-del,
+.md-wall-tile.is-active .md-wall-del,
+.md-wall-del:focus-visible {
+  opacity: 1;
 }
 
-.md-wall-preview img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.md-wall-del:hover {
+  background: var(--efu-main);
+  color: var(--efu-card-bg);
 }
 
-.md-wall-preview video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  background: #000;
+/* 触摸设备没有 hover，删除键常显 */
+@media (hover: none) {
+  .md-wall-del {
+    opacity: 1;
+  }
 }
 
 /* display:block/flex 会盖掉 UA 的 [hidden]，这里补回来 */
 .md-wall-layer video[hidden],
 .md-wall-layer canvas[hidden],
-.md-wall-preview video[hidden],
-.md-wall-preview img[hidden],
 .md-wall-empty[hidden],
 .md-slider-item[hidden] {
   display: none;
@@ -1094,6 +1193,9 @@ html[data-theme="dark"] .md-slider {
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  padding: 30px 16px;
+  border-top: 1px solid var(--efu-card-border);
+  background: var(--efu-secondbg);
   color: var(--efu-secondtext);
   font-size: 13px;
 }
@@ -1277,8 +1379,9 @@ html[data-theme="dark"] .md-toast {
     padding: 0 16px;
   }
 
-  .md-wall-preview {
-    height: 158px;
+  .md-wall-grid {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 8px;
   }
 
   .md-toast {
@@ -1290,12 +1393,7 @@ html[data-theme="dark"] .md-toast {
   .md-panel-bar h2 {
     font-size: 17px;
   }
-
-  .md-wall-preview {
-    height: 130px;
-  }
 }
-
 /* ============================================================
    侧边栏信息卡（card-info）配色修正
    主题默认拿「主色渐变」当大色块，文字却取 --efu-card-bg：
@@ -1304,13 +1402,20 @@ html[data-theme="dark"] .md-toast {
    改为 M3 色调容器：浅色 = 浅绿容器 + 深绿字，深色 = 墨绿容器 + 浅绿字
    ============================================================ */
 .card-info::before {
-  background: linear-gradient(-25deg, #dff1d2 0%, #f2faec 100%) !important;
+  /* 兜底：纯容器色 */
+  background: var(--md-container) !important;
+  /* 支持 color-mix 时用主色淡淡刷一层，切换主题色会自动跟着变 */
+  background: linear-gradient(
+    -25deg,
+    color-mix(in srgb, var(--efu-main) 18%, var(--efu-background)) 0%,
+    color-mix(in srgb, var(--efu-main) 8%, var(--efu-background)) 100%
+  ) !important;
 }
 
 .card-info .name,
 .card-info .desc,
 .card-info .description {
-  color: #1b3d0f !important;
+  color: var(--md-container-text) !important;
 }
 
 .card-info .desc {
@@ -1319,73 +1424,302 @@ html[data-theme="dark"] .md-toast {
 
 .card-info .sayhi {
   background: rgba(27, 61, 15, 0.08) !important;
-  color: #1b3d0f !important;
+  background: color-mix(in srgb, var(--md-container-text) 10%, transparent) !important;
+  color: var(--md-container-text) !important;
 }
 
 .card-info .sayhi:hover {
-  background: #1b3d0f !important;
-  color: #f2faec !important;
+  background: var(--md-container-text) !important;
+  color: var(--md-container) !important;
 }
 
 .card-info .avatar img {
-  border-color: #f2faec !important;
+  border-color: var(--efu-card-bg) !important;
 }
 
 /* 社交图标：主题默认白底白字（为深色卡面设计），浅色卡上会“隐身” */
 .card-info .social-icons .social-icon i {
   background: rgba(27, 61, 15, 0.08) !important;
-  color: #1b3d0f !important;
+  background: color-mix(in srgb, var(--md-container-text) 10%, transparent) !important;
+  color: var(--md-container-text) !important;
 }
 
 .card-info .social-icons .social-icon:hover i {
-  background: #1b3d0f !important;
-  color: #f2faec !important;
+  background: var(--md-container-text) !important;
+  color: var(--md-container) !important;
 }
 
-html[data-theme="dark"] .card-info::before {
-  background: linear-gradient(-25deg, #27361f 0%, #161e11 100%) !important;
-}
-
-html[data-theme="dark"] .card-info .name,
-html[data-theme="dark"] .card-info .desc,
-html[data-theme="dark"] .card-info .description {
-  color: #c3e6b8 !important;
-}
-
-html[data-theme="dark"] .card-info .sayhi {
-  background: rgba(195, 230, 184, 0.12) !important;
-  color: #c3e6b8 !important;
-}
-
-html[data-theme="dark"] .card-info .sayhi:hover {
-  background: #c3e6b8 !important;
-  color: #16200f !important;
-}
-
-html[data-theme="dark"] .card-info .avatar img {
-  border-color: #161e11 !important;
-}
-
-html[data-theme="dark"] .card-info .social-icons .social-icon i {
-  background: rgba(195, 230, 184, 0.12) !important;
-  color: #c3e6b8 !important;
-}
-
-html[data-theme="dark"] .card-info .social-icons .social-icon:hover i {
-  background: #c3e6b8 !important;
-  color: #16200f !important;
-}
+/* 深浅色的差异已经由 --md-container / --md-container-text / --efu-* 变量承载，
+   这里不再写死颜色，切换主题色时卡面会自动跟着变。 */
 
 /* ============================================================
    文章页顶部横幅（post-bg）
    主题直接拿主色铺满 + 白字。深色模式主色是亮绿 #81C784，
-   白字对比度只有 1.8:1，几乎看不清；这里换成墨绿渐变保白字。
+   白字对比度只有 1.8:1，几乎看不清；这里换成墨色渐变保白字，
+   并且跟随所选主题色（color-mix 不支持时退回原来的墨绿）。
    ============================================================ */
 html[data-theme="dark"] .post #page-header.post-bg {
   background-color: #1a2415 !important;
+  background-color: color-mix(in srgb, var(--efu-main) 14%, #0d120b) !important;
 }
 
 html[data-theme="dark"] .post #page-header.post-bg::before {
   background: linear-gradient(135deg, #2c4023 0%, #1a2415 100%) !important;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--efu-main) 22%, #0d120b) 0%,
+    color-mix(in srgb, var(--efu-main) 8%, #0d120b) 100%
+  ) !important;
+}
+
+/* ============================================================
+   导航「分组菜单」菜单项宽度
+   主题把 .back-menu-item 锁死 150px，中文长名称（如「刘明野的工具箱」）
+   会刚好超出而被挤成两行。改为按内容自适应 + 不换行。
+   ============================================================ */
+#nav .back-menu-list .back-menu-item {
+  width: auto;
+  min-width: 150px;
+}
+
+#nav .back-menu-list .back-menu-item .back-menu-item-text {
+  white-space: nowrap;
+}
+
+/* ============================================================
+   20. 设置面板扩展组件
+   主题色色卡 / 分段控件 / 阅读预览 / 进度条 / 全站开关
+   ============================================================ */
+
+/* ---------- 主题色色卡 ---------- */
+.md-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 6px 2px 2px;
+}
+
+.md-swatch {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: none;
+  border-radius: var(--md-shape-full);
+  background: var(--sw);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.md-swatch i {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.md-swatch:hover {
+  transform: scale(1.06);
+}
+
+.md-swatch:active {
+  transform: scale(0.94);
+}
+
+.md-swatch.is-on {
+  box-shadow:
+    0 0 0 3px var(--efu-card-bg),
+    0 0 0 5px var(--sw);
+}
+
+.md-swatch.is-on i {
+  opacity: 1;
+  transform: none;
+}
+
+.md-swatch:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px var(--efu-card-bg),
+    0 0 0 5px var(--sw);
+}
+
+/* ---------- 分段控件（字体选择） ---------- */
+.md-seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--efu-card-border);
+  border-radius: var(--md-shape-full);
+  background: var(--efu-secondbg);
+}
+
+.md-seg-btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--md-shape-full);
+  background: transparent;
+  color: var(--efu-secondtext);
+  font-size: 13.5px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.md-seg-btn:hover {
+  background: var(--md-state-layer);
+}
+
+.md-seg-btn.is-on {
+  background: var(--md-container);
+  color: var(--md-container-text);
+  font-weight: 500;
+}
+
+/* ---------- 阅读预览 ---------- */
+.md-read-preview {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border: 1px dashed var(--efu-card-border);
+  border-radius: var(--md-shape-lg);
+  background: var(--efu-secondbg);
+  color: var(--efu-fontcolor);
+  overflow: hidden;
+}
+
+.md-read-preview p {
+  margin: 0;
+}
+
+/* ---------- 阅读排版：只作用在正文容器 ---------- */
+html.md-read-custom .article-container {
+  font-size: var(--md-read-size, 16px);
+  line-height: var(--md-read-lh, 1.75);
+}
+
+html.md-read-custom .article-container p {
+  margin-bottom: var(--md-read-gap, 16px);
+}
+
+html.md-read-font .article-container {
+  font-family: var(--md-read-font);
+}
+
+/* ---------- 阅读进度条 ---------- */
+.md-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--efu-main);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  z-index: 99980;
+  display: none;
+  will-change: transform;
+}
+
+html.md-progress-on .md-progress {
+  display: block;
+}
+
+/* ---------- 减少动效 ---------- */
+html.md-reduce-motion *,
+html.md-reduce-motion *::before,
+html.md-reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ---------- 隐藏滚动条 ---------- */
+/* 只作用于页面根滚动条，设置面板内部的滚动条保留，避免“看不见还能不能滚”的困惑 */
+html.md-hide-scrollbar {
+  scrollbar-width: none;
+}
+
+html.md-hide-scrollbar::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* ============================================================
+   19. 界面显隐：文章目录 / 侧边栏 / 背景特效
+   ------------------------------------------------------------
+   用 html 上的 md-* 类控制，不动主题自己的 .hide-aside 状态，
+   这样控制台里的「隐藏侧边栏」和设置面板互不覆盖。
+   ============================================================ */
+
+/* 文章目录：桌面右侧卡片与手机抽屉都是同一个 #card-toc */
+html.md-no-toc #card-toc {
+  display: none !important;
+}
+
+/* 目录关掉后，右下角那个「目录」悬浮按钮也就没意义了 */
+html.md-no-toc #rightside .rs_show button.toc {
+  display: none !important;
+}
+
+/* 侧边栏：整列隐藏，正文回到满宽 */
+html.md-no-aside #aside-content {
+  display: none !important;
+}
+
+html.md-no-aside #content-inner > div:first-child {
+  width: 100% !important;
+}
+
+/* 背景特效：星空画布 + 常见的第三方粒子层 */
+html.md-no-fx #universe,
+html.md-no-fx #canvas_nest,
+html.md-no-fx #ribbon,
+html.md-no-fx #sakura,
+html.md-no-fx #stars,
+html.md-no-fx #starlink,
+html.md-no-fx .particles-js-canvas-el,
+html.md-no-fx canvas[data-md-fx] {
+  display: none !important;
+}
+
+@media screen and (max-width: 768px) {
+  .md-swatch-row {
+    gap: 12px;
+    justify-content: space-between;
+  }
+
+  .md-swatch {
+    width: 40px;
+    height: 40px;
+  }
+
+  .md-seg-btn {
+    min-height: 42px;
+    font-size: 13px;
+  }
+
+  .md-read-preview {
+    padding: 14px;
+  }
 }
 
