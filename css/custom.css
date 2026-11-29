@@ -1296,3 +1296,96 @@ html[data-theme="dark"] .md-toast {
   }
 }
 
+/* ============================================================
+   侧边栏信息卡（card-info）配色修正
+   主题默认拿「主色渐变」当大色块，文字却取 --efu-card-bg：
+   - 浅色模式：主色是深绿 → 整块深绿，和 M3 浅色表面不协调
+   - 深色模式：主色是亮绿 #81C784 → 整块荧光绿 + 深色字，就是“黑字”元凶
+   改为 M3 色调容器：浅色 = 浅绿容器 + 深绿字，深色 = 墨绿容器 + 浅绿字
+   ============================================================ */
+.card-info::before {
+  background: linear-gradient(-25deg, #dff1d2 0%, #f2faec 100%) !important;
+}
+
+.card-info .name,
+.card-info .desc,
+.card-info .description {
+  color: #1b3d0f !important;
+}
+
+.card-info .desc {
+  opacity: 0.72;
+}
+
+.card-info .sayhi {
+  background: rgba(27, 61, 15, 0.08) !important;
+  color: #1b3d0f !important;
+}
+
+.card-info .sayhi:hover {
+  background: #1b3d0f !important;
+  color: #f2faec !important;
+}
+
+.card-info .avatar img {
+  border-color: #f2faec !important;
+}
+
+/* 社交图标：主题默认白底白字（为深色卡面设计），浅色卡上会“隐身” */
+.card-info .social-icons .social-icon i {
+  background: rgba(27, 61, 15, 0.08) !important;
+  color: #1b3d0f !important;
+}
+
+.card-info .social-icons .social-icon:hover i {
+  background: #1b3d0f !important;
+  color: #f2faec !important;
+}
+
+html[data-theme="dark"] .card-info::before {
+  background: linear-gradient(-25deg, #27361f 0%, #161e11 100%) !important;
+}
+
+html[data-theme="dark"] .card-info .name,
+html[data-theme="dark"] .card-info .desc,
+html[data-theme="dark"] .card-info .description {
+  color: #c3e6b8 !important;
+}
+
+html[data-theme="dark"] .card-info .sayhi {
+  background: rgba(195, 230, 184, 0.12) !important;
+  color: #c3e6b8 !important;
+}
+
+html[data-theme="dark"] .card-info .sayhi:hover {
+  background: #c3e6b8 !important;
+  color: #16200f !important;
+}
+
+html[data-theme="dark"] .card-info .avatar img {
+  border-color: #161e11 !important;
+}
+
+html[data-theme="dark"] .card-info .social-icons .social-icon i {
+  background: rgba(195, 230, 184, 0.12) !important;
+  color: #c3e6b8 !important;
+}
+
+html[data-theme="dark"] .card-info .social-icons .social-icon:hover i {
+  background: #c3e6b8 !important;
+  color: #16200f !important;
+}
+
+/* ============================================================
+   文章页顶部横幅（post-bg）
+   主题直接拿主色铺满 + 白字。深色模式主色是亮绿 #81C784，
+   白字对比度只有 1.8:1，几乎看不清；这里换成墨绿渐变保白字。
+   ============================================================ */
+html[data-theme="dark"] .post #page-header.post-bg {
+  background-color: #1a2415 !important;
+}
+
+html[data-theme="dark"] .post #page-header.post-bg::before {
+  background: linear-gradient(135deg, #2c4023 0%, #1a2415 100%) !important;
+}
+

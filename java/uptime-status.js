@@ -1,6 +1,7 @@
 class UptimeStatus {
     constructor() {
         this.isInitialized = false;
+        this.timer = null;
         this.apiKey = 'ur3220585-91688fe5868046d629e37879';//你的api密钥
         this.apiUrl = 'https://api.uptimerobot.com/v2/getMonitors';
         this.config = {
@@ -38,8 +39,9 @@ class UptimeStatus {
         this.isInitialized = true;
         this.fetchServices();
 
-        // 设置定时刷新
-        setInterval(() => {
+        // 设置定时刷新（先清理旧定时器，避免 pjax 多次进入时叠加）
+        if (this.timer) clearInterval(this.timer);
+        this.timer = setInterval(() => {
             if (this.isInitialized) {
                 this.fetchServices();
             }
