@@ -235,23 +235,46 @@ html[data-theme="dark"] #console.show .console-mask {
 }
 
 /* ---------- 14. 搜索框（M3 pill + 描边） ---------- */
-.search-box,
-.search-wrap {
+/* 只给输入框本身套药丸，.search-wrap 是整块内容容器（输入框 + 标签 + 结果），
+   之前一起套药丸会变成一个罩住整个弹窗的巨大圆角边框 */
+.search-box {
   border-radius: var(--md-shape-full) !important;
   background: var(--efu-card-bg) !important;
   border: 1px solid var(--efu-card-border) !important;
   transition: border-color 0.22s, box-shadow 0.22s !important;
 }
 
-.search-box:focus-within,
-.search-wrap:focus-within {
+.search-box:focus-within {
   border-color: var(--efu-main) !important;
   box-shadow: 0 0 0 3px var(--md-state-layer) !important;
+}
+
+/* 结果区、标签区不再继承药丸边框 */
+.search-wrap,
+#search-suggestions,
+#search-results,
+#search-tips,
+#search-pagination {
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
 }
 
 .search-box-input {
   border-radius: var(--md-shape-full) !important;
   background: transparent !important;
+  border: 0 !important;
+}
+
+/* 移动端弹窗铺满时，输入框药丸要留出边距，否则会被圆角切掉 */
+@media screen and (max-width: 767px) {
+  .search-dialog .search-wrap {
+    padding: 0 4px;
+  }
+
+  .search-dialog .search-box {
+    border-radius: 16px !important;
+  }
 }
 
 .search-close-button,
@@ -1619,8 +1642,30 @@ html.md-read-custom .article-container p {
   margin-bottom: var(--md-read-gap, 16px);
 }
 
-html.md-read-font .article-container {
-  font-family: var(--md-read-font);
+html.md-read-font .article-container,
+html.md-read-font #article-container,
+html.md-read-font .post-content {
+  font-family: var(--md-read-font) !important;
+}
+
+/* 正文里有些元素会自己声明字体（引用、表格、链接），单改容器压不住，
+   逐个覆盖；代码与行内代码保留等宽字体 */
+html.md-read-font .article-container :not(pre):not(code):not(kbd):not(samp):not(tt),
+html.md-read-font #article-container :not(pre):not(code):not(kbd):not(samp):not(tt),
+html.md-read-font .post-content :not(pre):not(code):not(kbd):not(samp):not(tt) {
+  font-family: var(--md-read-font) !important;
+}
+
+html.md-read-font .article-container pre,
+html.md-read-font .article-container pre *,
+html.md-read-font .article-container code,
+html.md-read-font .article-container code *,
+html.md-read-font .article-container kbd,
+html.md-read-font #article-container pre,
+html.md-read-font #article-container pre *,
+html.md-read-font #article-container code,
+html.md-read-font #article-container code * {
+  font-family: "JetBrains Mono", "Cascadia Code", Menlo, Consolas, "Courier New", monospace !important;
 }
 
 /* ---------- 阅读进度条 ---------- */
@@ -1723,3 +1768,1226 @@ html.md-no-fx canvas[data-md-fx] {
   }
 }
 
+
+/* ============================================================
+   21. 站点补丁：开往图标常显 / 评论重载条
+   ============================================================ */
+
+/* 主题在「已滚动 + 窄屏」时把开往按钮 opacity 置 0，滚动过程中会突然消失；
+   这里固定常显，并禁止被 #nav-right 的 overflow 裁掉 */
+#page-header #travellings_button,
+#page-header.nav-fixed #travellings_button,
+#page-header #nav-right #travellings_button {
+  opacity: 1 !important;
+  visibility: visible !important;
+  flex: 0 0 auto;
+}
+
+#nav-right > .nav-button,
+#nav-right > #nav-music,
+#nav-right > #nav-settings {
+  flex: 0 0 auto;
+}
+
+/* 评论加载失败提示条 */
+.md-comment-reload {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--efu-card-border);
+  border-radius: 14px;
+  background: var(--md-container, var(--efu-secondbg));
+  color: var(--md-container-text, var(--efu-fontcolor));
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.md-comment-reload > i {
+  color: var(--efu-main);
+}
+
+.md-comment-reload > span {
+  flex: 1 1 160px;
+}
+
+.md-comment-reload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--efu-main);
+  color: var(--efu-nav-hover-text, #fff);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: filter 0.2s, transform 0.15s;
+}
+
+.md-comment-reload-btn:hover {
+  filter: brightness(1.06);
+}
+
+.md-comment-reload-btn:active {
+  transform: scale(0.97);
+}
+
+.md-comment-reload-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+/* 深色模式下容器色偏亮时保证文字可读 */
+html[data-theme="dark"] .md-comment-reload {
+  color: var(--md-container-text, #e3e8dc);
+}
+
+/* ============================================================
+   22. 启动加载页（头像 + 进度条/百分比 + cmd 控制台）
+   由 /js/md-boot.js 接管主题的 #loading-box
+   ============================================================ */
+
+/* 主题自带的抖动小图标交给新加载页，隐藏掉避免叠在一起 */
+#loading-box .loading-img {
+  display: none !important;
+}
+
+/* 站内跳转（pjax）不重播加载页，连主题那层背景一起透明，避免闪白 */
+#loading-box.is-pjax .loading-bg {
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+.md-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 2001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--efu-background, #f7f9fe);
+  transition: opacity 0.32s ease, transform 0.32s ease;
+}
+
+.md-boot.is-out {
+  opacity: 0;
+  transform: scale(0.985);
+  pointer-events: none;
+}
+
+.md-boot-card {
+  width: min(460px, 100%);
+  box-sizing: border-box;
+  padding: 22px 22px 16px;
+  border-radius: var(--md-shape-xl, 28px);
+  background: var(--efu-card-bg, #fff);
+  color: var(--efu-fontcolor, #363636);
+  box-shadow: 0 28px 64px -28px rgba(16, 40, 22, 0.5), 0 2px 10px rgba(16, 40, 22, 0.06);
+  animation: md-boot-card-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+/* ---------- 头部：头像 / 站点名 / 百分比 ---------- */
+.md-boot-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.md-boot-avatar {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+  background: rgba(46, 125, 50, 0.12);
+  box-shadow: 0 0 0 2px var(--efu-card-bg, #fff), 0 0 0 4px rgba(46, 125, 50, 0.28);
+  animation: md-boot-breathe 2.6s ease-in-out infinite;
+}
+
+.md-boot-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.md-boot-id {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.md-boot-id b {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.md-boot-id i {
+  font-style: normal;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--efu-secondtext, #8b8b8b);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.md-boot-pct {
+  flex: 0 0 auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--efu-main, #2e7d32);
+  min-width: 48px;
+  text-align: right;
+}
+
+/* ---------- 进度条 ---------- */
+.md-boot-track {
+  position: relative;
+  height: 6px;
+  margin-top: 16px;
+  border-radius: 999px;
+  background: rgba(46, 125, 50, 0.14);
+  overflow: hidden;
+}
+
+.md-boot-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--efu-main, #2e7d32), var(--efu-theme, #4caf50));
+  transition: width 0.18s linear;
+  position: relative;
+  overflow: hidden;
+}
+
+.md-boot-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  animation: md-boot-shine 1.4s linear infinite;
+}
+
+/* ---------- cmd 控制台 ---------- */
+.md-boot-term {
+  margin-top: 16px;
+  border-radius: 14px;
+  background: #0c1210;
+  border: 1px solid rgba(126, 231, 135, 0.16);
+  overflow: hidden;
+}
+
+.md-boot-term-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #0a0f0d;
+  border-bottom: 1px solid rgba(126, 231, 135, 0.1);
+}
+
+.md-boot-term-bar span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #2f3a35;
+}
+
+.md-boot-term-bar span:nth-child(1) {
+  background: #ff5f57;
+}
+
+.md-boot-term-bar span:nth-child(2) {
+  background: #febc2e;
+}
+
+.md-boot-term-bar span:nth-child(3) {
+  background: #28c840;
+}
+
+.md-boot-term-bar em {
+  font-style: normal;
+  margin-left: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: #5d6b63;
+}
+
+/* 标题栏右侧的加载状态字段（BOOT / LOAD / READY / DONE / OFFLINE） */
+.md-boot-term-bar i {
+  margin-left: auto;
+  font-style: normal;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: #6f8b78;
+  white-space: nowrap;
+}
+
+.md-boot-log {
+  height: 140px;
+  padding: 10px 12px;
+  overflow: hidden;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.72;
+  color: #9fe7ae;
+  text-align: left;
+}
+
+.md-boot-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  animation: md-boot-line-in 0.22s ease both;
+}
+
+/* 状态字段：固定 6ch 宽，[ OK ] / [WARN] / [DONE] 才能对齐 */
+.md-boot-line .md-ok {
+  flex: 0 0 auto;
+  min-width: 6ch;
+  font-style: normal;
+  color: #4ea86a;
+}
+
+.md-boot-line .md-txt {
+  flex: 1 1 auto;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.md-boot-line .md-note {
+  flex: 0 0 auto;
+  font-style: normal;
+  font-size: 11px;
+  color: #5d6b63;
+}
+
+.md-boot-line.ln-cmd .md-ok {
+  color: #7ee787;
+}
+
+.md-boot-line.ln-cmd .md-txt {
+  color: #d8f8de;
+}
+
+.md-boot-line.ln-done .md-ok,
+.md-boot-line.ln-done .md-txt {
+  color: #7ee787;
+}
+
+.md-boot-line.ln-skip .md-ok {
+  color: #febc2e;
+}
+
+/* 离线 / 异常：状态字段变琥珀色与红色 */
+.md-boot-line.ln-warn .md-ok {
+  color: #febc2e;
+}
+
+.md-boot-line.ln-warn .md-txt {
+  color: #e8cb90;
+}
+
+.md-boot-line.ln-err .md-ok {
+  color: #ff7b72;
+}
+
+.md-boot-line.ln-err .md-txt {
+  color: #ffb9b4;
+}
+
+/* 下载中的实时行（末尾原地刷新） */
+.md-boot-line.ln-live .md-ok {
+  color: #febc2e;
+}
+
+.md-boot-line.ln-live .md-txt {
+  color: #cfe9c9;
+}
+
+/* 最后一行末尾的闪烁光标 */
+.md-boot-line:last-child .md-txt::after {
+  content: "▋";
+  margin-left: 2px;
+  color: #7ee787;
+  animation: md-boot-caret 1s steps(1) infinite;
+}
+
+/* ---------- 离线条 + 重试按钮 ---------- */
+.md-boot-net {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 9px 10px 9px 12px;
+  border-radius: 12px;
+  background: rgba(254, 188, 46, 0.14);
+  border: 1px solid rgba(254, 188, 46, 0.38);
+  color: var(--efu-fontcolor, #363636);
+}
+
+.md-boot-net.is-on {
+  display: flex;
+  animation: md-boot-line-in 0.24s ease both;
+}
+
+.md-boot-net-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.md-boot-net-txt i {
+  margin-right: 6px;
+  color: #b45309;
+  font-size: 11px;
+}
+
+.md-boot-retry {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 15px;
+  border: 0;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: #fff;
+  background: var(--efu-main, #2e7d32);
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.md-boot-retry i {
+  font-size: 11px;
+}
+
+.md-boot-retry:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.md-boot-retry:active {
+  transform: none;
+}
+
+.md-boot-retry:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+
+/* ---------- 跳过提示 ---------- */
+.md-boot-hint {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--efu-secondtext, #8b8b8b);
+}
+
+.md-boot-hint i {
+  margin-right: 5px;
+  font-size: 11px;
+  opacity: 0.8;
+  animation: md-boot-tap 1.8s ease-in-out infinite;
+}
+
+/* ---------- 动画 ---------- */
+@keyframes md-boot-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes md-boot-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes md-boot-shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes md-boot-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes md-boot-breathe {
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 2px var(--efu-card-bg, #fff), 0 0 0 6px rgba(46, 125, 50, 0.16);
+  }
+}
+
+@keyframes md-boot-tap {
+  50% {
+    transform: translateY(-2px);
+    opacity: 1;
+  }
+}
+
+/* ---------- 移动端 ---------- */
+@media screen and (max-width: 560px) {
+  .md-boot {
+    padding: 18px;
+  }
+
+  .md-boot-card {
+    padding: 18px 16px 14px;
+    border-radius: var(--md-shape-lg, 24px);
+  }
+
+  .md-boot-avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .md-boot-id b {
+    font-size: 14px;
+  }
+
+  .md-boot-pct {
+    font-size: 14px;
+    min-width: 42px;
+  }
+
+  .md-boot-log {
+    height: 116px;
+    font-size: 11px;
+    line-height: 1.62;
+  }
+
+  .md-boot-line .md-note {
+    font-size: 10px;
+  }
+
+  .md-boot-net {
+    gap: 8px;
+    padding: 8px 8px 8px 10px;
+    border-radius: 10px;
+  }
+
+  .md-boot-net-txt {
+    font-size: 11px;
+  }
+
+  .md-boot-retry {
+    padding: 5px 12px;
+    font-size: 11px;
+  }
+
+  .md-boot-term-bar i {
+    font-size: 9px;
+  }
+}
+
+/* ---------- 减少动态效果 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .md-boot-card,
+  .md-boot-line,
+  .md-boot-net.is-on,
+  .md-boot-avatar,
+  .md-boot-hint i,
+  .md-boot-fill::after,
+  .md-boot-line:last-child .md-txt::after {
+    animation: none !important;
+  }
+
+  .md-boot {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   23. 设置面板：空状态（实验性功能）
+   ============================================================ */
+
+.md-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 460px;
+  margin: 6px auto 4px;
+  padding: 54px 22px;
+  text-align: center;
+  border: 1px dashed color-mix(in srgb, var(--efu-fontcolor) 16%, transparent);
+  border-radius: var(--md-shape-lg);
+  background: color-mix(in srgb, var(--efu-main) 4%, transparent);
+}
+
+.md-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--md-container, #E4F2D9);
+  color: var(--md-container-text, #1B3D0F);
+  font-size: 21px;
+}
+
+.md-empty b {
+  color: var(--efu-fontcolor);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.md-empty > span:last-child {
+  max-width: 268px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--efu-secondtext);
+}
+
+/* ============================================================
+   24. 音乐播放器浮层（仿黑胶 / M3 中控台语言）
+   胶囊点击后从底部左侧升起，只占一角，不铺满屏幕
+   ============================================================ */
+
+.md-mp {
+  position: fixed;
+  left: 20px;
+  bottom: 78px;
+  z-index: 1500;
+  box-sizing: border-box;
+  width: 344px;
+  max-width: calc(100vw - 32px);
+  padding: 13px 16px 11px;
+  border: 1px solid var(--efu-card-border);
+  border-radius: var(--md-shape-xl, 28px);
+  background: color-mix(in srgb, var(--efu-card-bg) 92%, transparent);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  color: var(--efu-fontcolor);
+  box-shadow: 0 26px 60px -28px rgba(16, 40, 22, 0.55), 0 2px 10px rgba(16, 40, 22, 0.06);
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+  transform-origin: left bottom;
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.md-mp.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.md-mp *,
+.md-mp *::before,
+.md-mp *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- 顶部 ---------- */
+.md-mp-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.md-mp-kicker {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--efu-secondtext);
+}
+
+.md-mp-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--md-container, #E4F2D9);
+  color: var(--md-container-text, #1B3D0F);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  transition: background 0.24s, color 0.24s;
+}
+
+.md-mp-badge.is-live {
+  background: color-mix(in srgb, var(--efu-main) 16%, transparent);
+  color: var(--efu-main);
+}
+
+.md-mp-close {
+  margin-left: auto;
+}
+
+.md-mp-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--efu-fontcolor);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, transform 0.18s;
+}
+
+.md-mp-icon:hover {
+  background: var(--md-state-layer, rgba(46, 125, 50, 0.1));
+}
+
+.md-mp-icon:active {
+  transform: scale(0.9);
+}
+
+.md-mp-icon.is-on {
+  color: var(--efu-main);
+}
+
+/* ---------- 黑胶 ---------- */
+.md-mp-stage {
+  position: relative;
+  width: 192px;
+  height: 192px;
+  margin: 4px auto 0;
+}
+
+.md-mp-disc {
+  position: absolute;
+  inset: 0;
+}
+
+.md-mp-platter {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: md-mp-spin 7s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.md-mp-disc.is-spin .md-mp-platter {
+  animation-play-state: running;
+}
+
+.md-mp-vinyl {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05) 0 1px, rgba(255, 255, 255, 0) 1px 4px),
+    radial-gradient(circle at 50% 50%, #101010 0 27%, #050505 27% 30%, #1a1a1a 30% 71%, #0a0a0a 71% 100%);
+  box-shadow:
+    inset 0 0 0 6px #0b0b0b,
+    inset 0 0 36px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 18px 32px -18px rgba(0, 0, 0, 0.8);
+}
+
+.md-mp-vinyl::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 200deg,
+    rgba(255, 255, 255, 0.1) 0deg,
+    rgba(255, 255, 255, 0) 46deg,
+    rgba(255, 255, 255, 0) 150deg,
+    rgba(255, 255, 255, 0.07) 190deg,
+    rgba(255, 255, 255, 0) 236deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
+}
+
+.md-mp-label {
+  position: absolute;
+  inset: 27%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #2c3a2a, #16211a);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.22);
+}
+
+.md-mp-label img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.md-mp-label img.is-void {
+  display: none;
+}
+
+.md-mp-label i {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 24px;
+}
+
+.md-mp-spindle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: var(--efu-card-bg);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- 唱臂 ---------- */
+.md-mp-arm {
+  position: absolute;
+  top: -8px;
+  right: -12px;
+  width: 92px;
+  height: 92px;
+  pointer-events: none;
+  transform-origin: calc(100% - 16px) 16px;
+  transform: rotate(-25deg);
+  transition: transform 0.62s cubic-bezier(0.3, 1.1, 0.4, 1);
+}
+
+.md-mp-arm.is-on {
+  transform: rotate(-6deg);
+}
+
+.md-mp-arm-base {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(155deg, #5a5a5a, #171717);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.14), 0 5px 12px rgba(0, 0, 0, 0.45);
+}
+
+.md-mp-arm-bar {
+  position: absolute;
+  top: 14px;
+  right: 15px;
+  width: 5px;
+  height: 68px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #e2e2e2, #9a9a9a 58%, #6f6f6f);
+  transform-origin: top center;
+  transform: rotate(22deg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* 唱头（随唱臂一起旋转） */
+.md-mp-arm-bar::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 15px;
+  height: 11px;
+  margin-left: -7.5px;
+  border-radius: 3px;
+  background: linear-gradient(140deg, #3d3d3d, #101010);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- 曲目信息 ---------- */
+.md-mp-meta {
+  min-height: 40px;
+  margin-top: 4px;
+  text-align: center;
+}
+
+.md-mp-meta b {
+  display: block;
+  overflow: hidden;
+  color: var(--efu-fontcolor);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.md-mp-meta span {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--efu-secondtext);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 进度 ---------- */
+.md-mp-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.md-mp-time {
+  min-width: 34px;
+  color: var(--efu-secondtext);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.md-mp-range {
+  --mp-fill: 0%;
+  flex: 1 1 auto;
+  height: 4px;
+  margin: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--efu-main) 0 var(--mp-fill),
+    color-mix(in srgb, var(--efu-fontcolor) 14%, transparent) var(--mp-fill) 100%
+  );
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.md-mp-range::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--efu-main);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--efu-main) 18%, transparent);
+  cursor: pointer;
+  transition: transform 0.15s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.md-mp-range::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.md-mp-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--efu-main);
+  cursor: pointer;
+}
+
+/* ---------- 控制按钮 ---------- */
+.md-mp-ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.md-mp-ctrl .md-mp-icon {
+  width: 38px;
+  height: 38px;
+  font-size: 16px;
+}
+
+.md-mp-play {
+  width: 46px !important;
+  height: 46px !important;
+  background: var(--efu-main);
+  color: #fff;
+  font-size: 17px !important;
+  box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--efu-main) 78%, transparent);
+}
+
+.md-mp-play:hover {
+  background: var(--efu-main);
+  filter: brightness(1.07);
+}
+
+/* 深色模式下主色偏亮，图标改用深色保证对比度 */
+html[data-theme="dark"] .md-mp-play {
+  color: #10240B;
+}
+
+html[data-theme="dark"] .md-mp-play i {
+  color: #10240B;
+}
+
+.md-mp-mode-badge {
+  position: absolute;
+  right: 4px;
+  bottom: 3px;
+  color: var(--efu-main);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ---------- 音量 ---------- */
+.md-mp-volrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.md-mp-mute {
+  width: 28px !important;
+  height: 28px !important;
+  font-size: 13px !important;
+}
+
+.md-mp-volnum {
+  min-width: 34px;
+  color: var(--efu-secondtext);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------- 播放列表 ---------- */
+.md-mp-listwrap {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--efu-fontcolor) 9%, transparent);
+}
+
+.md-mp-list {
+  max-height: 166px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.md-mp-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.md-mp-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--efu-fontcolor) 22%, transparent);
+}
+
+.md-mp-li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.16s;
+}
+
+.md-mp-li:hover {
+  background: var(--md-state-layer, rgba(46, 125, 50, 0.1));
+}
+
+.md-mp-li.is-active {
+  background: color-mix(in srgb, var(--efu-main) 11%, transparent);
+}
+
+.md-mp-li-no {
+  width: 16px;
+  color: var(--efu-secondtext);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.md-mp-li-txt {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.md-mp-li-txt b {
+  overflow: hidden;
+  color: var(--efu-fontcolor);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.md-mp-li-txt i {
+  overflow: hidden;
+  color: var(--efu-secondtext);
+  font-size: 11px;
+  font-style: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.md-mp-li.is-active .md-mp-li-txt b {
+  color: var(--efu-main);
+}
+
+.md-mp-li.is-empty {
+  justify-content: center;
+  color: var(--efu-secondtext);
+  font-size: 12px;
+  cursor: default;
+}
+
+.md-mp-li-wave {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.md-mp-li-wave b {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--efu-main);
+  animation: md-mp-wave 0.9s ease-in-out infinite;
+}
+
+.md-mp-li-wave b:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.md-mp-li-wave b:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+/* ---------- 轻提示 ---------- */
+.md-mp-toast {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--efu-fontcolor) 88%, transparent);
+  color: var(--efu-card-bg);
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.md-mp-toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@keyframes md-mp-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes md-mp-wave {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* ---------- 移动端 ---------- */
+@media screen and (max-width: 560px) {
+  .md-mp {
+    left: 12px;
+    bottom: 74px;
+    width: calc(100vw - 24px);
+    max-width: 360px;
+    padding: 12px 14px 10px;
+  }
+
+  .md-mp-stage {
+    width: 164px;
+    height: 164px;
+  }
+
+  .md-mp-list {
+    max-height: 128px;
+  }
+}
+
+@media screen and (max-height: 720px) and (min-width: 561px) {
+  .md-mp-stage {
+    width: 156px;
+    height: 156px;
+  }
+
+  .md-mp-list {
+    max-height: 120px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-mp,
+  .md-mp-platter,
+  .md-mp-arm,
+  .md-mp-li-wave b {
+    animation: none !important;
+    transition: none !important;
+  }
+}

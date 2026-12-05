@@ -2,15 +2,17 @@
  * Android 16 风格「设置」面板
  * ------------------------------------------------------------
  * 个性化：壁纸库（多张图片 / mp4 / 链接，可点击切换与按间隔轮换）
- *         + 壁纸不透明度 + 视频渲染帧率
- *         + 主题色（6 套强调色调）+ 界面圆角
+ *         + 壁纸不透明度 + 视频渲染帧率 + 界面圆角
  * 显示：深色模式、电子书模式、网页亮度、页面缩放、减少动效、隐藏滚动条
  * 界面：导航栏不透明度 / 毛玻璃强度、文章目录与侧边栏显隐、屏蔽粒子与星空
  * 阅读：正文字号、行高、段落间距、字体、阅读进度条
- * 性能：省电模式、FPS 限制、页面音量
+ * 性能：省电模式、页面音量
  * 系统：本地存储占用、恢复全部默认
  *
- * 持久化：sessionStorage（分多个 key，避免每次改性能项都序列化大图）
+ * 注：主题色切换、页面渲染 FPS 限制已下线（2026-12-06）。
+ *     旧版本存下的 accent / fpsLimit 在读取时直接丢弃，不留残留状态。
+ *
+ * 持久化：localStorage（分多个 key，避免每次改性能项都序列化大图）
  *   - F5 / pjax        → 保留
  *   - 关闭标签页重开   → 会话结束，恢复默认
  *   - Ctrl+F5 等硬刷新 → 主动清空，恢复默认
@@ -26,6 +28,27 @@
   var PANEL_ID = "md-settings";
   var INPUT_ID = "md-wallpaper-input";
   var LAYER_ID = "md-wall-layer";
+  /* 存储：优先 localStorage（PWA 重新打开、断网重启后壁纸与外观仍在），
+     隐私模式 / 禁用存储时退回 sessionStorage，保证功能不崩 */
+  var store = (function () {
+    try {
+      var k = "__md_probe__";
+      window.localStorage.setItem(k, "1");
+      window.localStorage.removeItem(k);
+      return window.localStorage;
+    } catch (err) {
+      try {
+        return window.sessionStorage;
+      } catch (err2) {
+        return {
+          getItem: function () { return null; },
+          setItem: function () {},
+          removeItem: function () {}
+        };
+      }
+    }
+  })();
+
   var WALL_KEY = "md-settings:wallpaper";
   var PERF_KEY = "md-settings:performance";
   var DISPLAY_KEY = "md-settings:display";
@@ -234,7 +257,7 @@
     '        <span class="md-nav-icon"><i class="fas fa-palette"></i></span>',
     '        <span class="md-nav-text">',
     '          <span class="md-nav-title">个性化</span>',
-    '          <span class="md-nav-sub">壁纸与主题色</span>',
+    '          <span class="md-nav-sub">壁纸与形状</span>',
     '        </span>',
     '        <i class="fas fa-chevron-right md-nav-arrow"></i>',
     '      </button>',
@@ -266,7 +289,7 @@
     '        <span class="md-nav-icon"><i class="fas fa-gauge-high"></i></span>',
     '        <span class="md-nav-text">',
     '          <span class="md-nav-title">性能</span>',
-    '          <span class="md-nav-sub">省电、帧率与音量</span>',
+    '          <span class="md-nav-sub">省电与音量</span>',
     '        </span>',
     '        <i class="fas fa-chevron-right md-nav-arrow"></i>',
     '      </button>',
@@ -275,6 +298,14 @@
     '        <span class="md-nav-text">',
     '          <span class="md-nav-title">系统</span>',
     '          <span class="md-nav-sub">存储与恢复默认</span>',
+    '        </span>',
+    '        <i class="fas fa-chevron-right md-nav-arrow"></i>',
+    '      </button>',
+    '      <button type="button" class="md-nav-item" data-md-target="lab">',
+    '        <span class="md-nav-icon"><i class="fas fa-flask"></i></span>',
+    '        <span class="md-nav-text">',
+    '          <span class="md-nav-title">实验性功能</span>',
+    '          <span class="md-nav-sub">尚未开放</span>',
     '        </span>',
     '        <i class="fas fa-chevron-right md-nav-arrow"></i>',
     '      </button>',
@@ -287,7 +318,7 @@
     '        <div class="md-item">',
     '          <div class="md-item-main">',
     '            <h3 class="md-item-title">添加壁纸</h3>',
-    '            <p class="md-item-desc">可以放多张壁纸，点一下切换；两张以上还能自动轮换。只保存在本地。</p>',
+    '            <p class="md-item-desc">支持添加单张或多张壁纸。</p>',
     '          </div>',
     '          <div class="md-item-action">',
     '            <button type="button" class="md-btn md-btn-filled" id="md-pick-wallpaper">',
@@ -302,7 +333,7 @@
     '          </label>',
     '          <button type="submit" class="md-btn md-btn-tonal">加入</button>',
     '        </form>',
-    '        <p class="md-url-hint">链接以 .jpg / .png / .gif / .webp / .mp4 / .webm 结尾即可识别；也支持站内相对路径，如 /img/bg.jpg。</p>',
+    '        <p class="md-url-hint">支持.jpg / .png / .gif / .webp / .mp4 / .webm格式以及内链。</p>',
     '        <div class="md-wall-card" id="md-wall-card">',
     '          <div class="md-wall-head">',
     '            <span class="md-wall-label" id="md-wall-count">壁纸库</span>',
@@ -348,16 +379,6 @@
     '          </div>',
     '          <p class="md-slider-hint">限制视频壁纸的绘制帧率，数值越低越省电。视频多为 24/30fps，设到 60 及以上等同不限制；限制时画面会略微跳跃，播放速度不变。</p>',
     '        </div>',
-    '        <h3 class="md-section-title">主题色</h3>',
-    '        <div class="md-swatch-row" id="md-accent-row" role="radiogroup" aria-label="主题色">',
-    '          <button type="button" class="md-swatch" data-md-accent="green" role="radio" aria-checked="false" title="森林绿" aria-label="森林绿" style="--sw:#2E7D32"><i class="fas fa-check"></i></button>',
-    '          <button type="button" class="md-swatch" data-md-accent="blue" role="radio" aria-checked="false" title="湖蓝" aria-label="湖蓝" style="--sw:#1A6BC0"><i class="fas fa-check"></i></button>',
-    '          <button type="button" class="md-swatch" data-md-accent="purple" role="radio" aria-checked="false" title="紫罗兰" aria-label="紫罗兰" style="--sw:#6B4BC4"><i class="fas fa-check"></i></button>',
-    '          <button type="button" class="md-swatch" data-md-accent="orange" role="radio" aria-checked="false" title="落日橙" aria-label="落日橙" style="--sw:#B45309"><i class="fas fa-check"></i></button>',
-    '          <button type="button" class="md-swatch" data-md-accent="pink" role="radio" aria-checked="false" title="樱花粉" aria-label="樱花粉" style="--sw:#B02D6B"><i class="fas fa-check"></i></button>',
-    '          <button type="button" class="md-swatch" data-md-accent="teal" role="radio" aria-checked="false" title="靛青" aria-label="靛青" style="--sw:#0F766E"><i class="fas fa-check"></i></button>',
-    '        </div>',
-    '        <p class="md-slider-hint">只改变本站的按钮、链接与强调色，不改动其他网站。</p>',
     '        <h3 class="md-section-title">形状</h3>',
     '        <div class="md-slider-item" id="md-radius-item">',
     '          <div class="md-slider-head">',
@@ -370,11 +391,11 @@
     '            <button type="button" class="md-chip is-on" id="md-radius-reset">默认</button>',
     '            <span class="md-scale">大圆角</span>',
     '          </div>',
-    '          <p class="md-slider-hint">调整卡片、面板等圆角大小，0 为直角。</p>',
+    '          <p class="md-slider-hint">调整卡片、面板等圆角大小。</p>',
     '        </div>',
     '        <p class="md-foot-note">',
     '          <i class="fas fa-circle-info"></i>',
-    '          <span>壁纸与外观都保存在当前浏览会话中，普通刷新会保留；按 Ctrl+F5 硬刷新即恢复默认。</span>',
+    '          <span>壁纸与外观使用localstorage技术保存在本地，不会上传您的用户信息。如需恢复默认，请前往设置——系统——全部重置或者按下Ctrl+F5。</span>',
     '        </p>',
     '      </div>',
 
@@ -392,7 +413,6 @@
     '            <button type="button" class="md-chip is-on" id="md-nav-alpha-reset">默认</button>',
     '            <span class="md-scale">不透明</span>',
     '          </div>',
-    '          <p class="md-slider-hint">页面滚动后导航栏会变成悬浮胶囊，这里控制它的底色浓度。0% 时只剩毛玻璃，完全透出背后内容。</p>',
     '        </div>',
     '        <div class="md-slider-item" id="md-nav-blur-item">',
     '          <div class="md-slider-head">',
@@ -405,13 +425,12 @@
     '            <button type="button" class="md-chip is-on" id="md-nav-blur-reset">默认</button>',
     '            <span class="md-scale">最强</span>',
     '          </div>',
-    '          <p class="md-slider-hint">模糊导航栏背后的内容。数值越低越清晰、越省性能，0 即关闭模糊。</p>',
     '        </div>',
     '        <h3 class="md-section-title">布局</h3>',
     '        <div class="md-item md-item-switch">',
     '          <div class="md-item-main">',
     '            <h3 class="md-item-title">文章目录</h3>',
-    '            <p class="md-item-desc">显示右侧跟随滚动的目录卡片，手机端同样生效。</p>',
+    '            <p class="md-item-desc">显示跟随滚动的目录卡片。</p>',
     '          </div>',
     '          <div class="md-item-action">',
     '            <button type="button" class="md-switch is-on" id="md-toc-switch" role="switch" aria-checked="true" aria-label="文章目录">',
@@ -434,7 +453,7 @@
     '        <div class="md-item md-item-switch">',
     '          <div class="md-item-main">',
     '            <h3 class="md-item-title">粒子与星空背景</h3>',
-    '            <p class="md-item-desc">关闭后屏蔽深色模式的星空画布与站点上的粒子特效，滚动手感更稳、也更省电。</p>',
+    '            <p class="md-item-desc">关闭后屏蔽深色模式的星空画布与站点上的粒子特效。</p>',
     '          </div>',
     '          <div class="md-item-action">',
     '            <button type="button" class="md-switch is-on" id="md-fx-switch" role="switch" aria-checked="true" aria-label="粒子与星空背景">',
@@ -444,7 +463,7 @@
     '        </div>',
     '        <p class="md-foot-note">',
     '          <i class="fas fa-circle-info"></i>',
-    '          <span>界面设置同样保存在当前浏览会话中，按 Ctrl+F5 硬刷新即恢复默认。</span>',
+    '          <span>界面设置使用localstorage技术保存在本地，不会上传您的用户信息。如需恢复默认，请前往设置——系统——全部重置或者按下Ctrl+F5。</span>',
     '        </p>',
     '      </div>',
 
@@ -454,27 +473,13 @@
     '        <div class="md-item md-item-switch">',
     '          <div class="md-item-main">',
     '            <h3 class="md-item-title">省电模式</h3>',
-    '            <p class="md-item-desc">把帧率压到 30 FPS、停止视频壁纸播放并关闭动效，适合移动网络或电量紧张时使用。</p>',
+    '            <p class="md-item-desc">帧率限制 30 FPS、停止视频壁纸播放并关闭动效。</p>',
     '          </div>',
     '          <div class="md-item-action">',
     '            <button type="button" class="md-switch" id="md-power-switch" role="switch" aria-checked="false" aria-label="省电模式">',
     '              <span class="md-switch-thumb"></span>',
     '            </button>',
     '          </div>',
-    '        </div>',
-    '        <h3 class="md-section-title">帧率</h3>',
-    '        <div class="md-slider-item" id="md-fps-item">',
-    '          <div class="md-slider-head">',
-    '            <span class="md-slider-title">FPS 限制</span>',
-    '            <span class="md-slider-value" id="md-fps-value">无限制</span>',
-    '          </div>',
-    '          <input type="range" class="md-slider" id="md-fps" min="15" max="120" step="1" value="60" aria-label="最大帧率" />',
-    '          <div class="md-slider-foot">',
-    '            <span class="md-scale">15</span>',
-    '            <button type="button" class="md-chip" id="md-fps-unlimited">无限制</button>',
-    '            <span class="md-scale">120</span>',
-    '          </div>',
-    '          <p class="md-slider-hint">限制页面脚本动画与重绘的刷新频率，数值越低越省电。部分纯 CSS 动画由浏览器合成器驱动，不受此项影响。</p>',
     '        </div>',
     '        <h3 class="md-section-title">声音</h3>',
     '        <div class="md-slider-item" id="md-volume-item">',
@@ -483,11 +488,11 @@
     '            <span class="md-slider-value" id="md-volume-value">80%</span>',
     '          </div>',
     '          <input type="range" class="md-slider" id="md-volume" min="0" max="100" step="1" value="80" aria-label="页面音量" />',
-    '          <p class="md-slider-hint">控制站内播放器（胶囊播放器、音乐页等）的音量，不会改动你设备的系统音量。</p>',
+    '          <p class="md-slider-hint">控制站内播放器的音量。</p>',
     '        </div>',
     '        <p class="md-foot-note">',
     '          <i class="fas fa-circle-info"></i>',
-    '          <span>性能设置同样保存在当前浏览会话中，按 Ctrl+F5 硬刷新即恢复默认。</span>',
+    '          <span>性能设置使用localstorage技术保存在本地，不会上传您的用户信息。如需恢复默认，请前往设置——系统——全部重置或者按下Ctrl+F5。</span>',
     '        </p>',
     '      </div>',
 
@@ -519,7 +524,7 @@
     '        <div class="md-item md-item-switch">',
     '          <div class="md-item-main">',
     '            <h3 class="md-item-title">减少动效</h3>',
-    '            <p class="md-item-desc">关闭进场、悬浮与滚动动画，界面切换更干脆，也更省电。</p>',
+    '            <p class="md-item-desc">关闭进场、悬浮与滚动动画。</p>',
     '          </div>',
     '          <div class="md-item-action">',
     '            <button type="button" class="md-switch" id="md-motion-switch" role="switch" aria-checked="false" aria-label="减少动效">',
@@ -530,7 +535,7 @@
     '        <div class="md-item md-item-switch">',
     '          <div class="md-item-main">',
     '            <h3 class="md-item-title">隐藏滚动条</h3>',
-    '            <p class="md-item-desc">滚动时不再显示滚动条，画面更完整（仍可用滚轮或手指滑动）。</p>',
+    '            <p class="md-item-desc">滚动时不再显示滚动条。</p>',
     '          </div>',
     '          <div class="md-item-action">',
     '            <button type="button" class="md-switch" id="md-scrollbar-switch" role="switch" aria-checked="false" aria-label="隐藏滚动条">',
@@ -550,7 +555,6 @@
     '            <button type="button" class="md-chip is-on" id="md-bright-reset">默认</button>',
     '            <span class="md-scale">100%</span>',
     '          </div>',
-    '          <p class="md-slider-hint">仅调整这个网页的亮度，不会改变你设备的屏幕亮度。</p>',
     '        </div>',
     '        <h3 class="md-section-title">缩放</h3>',
     '        <div class="md-slider-item" id="md-zoom-item">',
@@ -564,11 +568,10 @@
     '            <button type="button" class="md-chip is-on" id="md-zoom-reset">默认</button>',
     '            <span class="md-scale">150%</span>',
     '          </div>',
-    '          <p class="md-slider-hint">按比例放大或缩小整个页面，150% 更易阅读，80% 一屏能看到更多内容。拖动时预览数值，松手后生效。</p>',
     '        </div>',
     '        <p class="md-foot-note">',
     '          <i class="fas fa-circle-info"></i>',
-    '          <span>显示设置保存在当前浏览会话中，按 Ctrl+F5 硬刷新即恢复默认。</span>',
+    '          <span>显示设置使用localstorage技术保存在本地，不会上传您的用户信息。如需恢复默认，请前往设置——系统——全部重置或者按下Ctrl+F5。</span>',
     '        </p>',
     '      </div>',
 
@@ -619,13 +622,13 @@
     '          <button type="button" class="md-seg-btn" data-md-font="mono" role="radio" aria-checked="false">等宽</button>',
     '        </div>',
     '        <div class="md-read-preview" id="md-read-preview">',
-    '          <p>春风又绿江南岸，明月何时照我还。阅读设置只影响文章正文，不改动导航与卡片。</p>',
+    '          <p>春风又绿江南岸，明月何时照我还。</p>',
     '        </div>',
     '        <h3 class="md-section-title">辅助</h3>',
     '        <div class="md-item md-item-switch">',
     '          <div class="md-item-main">',
     '            <h3 class="md-item-title">阅读进度条</h3>',
-    '            <p class="md-item-desc">在页面顶部用一条细线显示当前读到哪里。</p>',
+    '            <p class="md-item-desc">在页面顶部用一条细线显示阅读进度。</p>',
     '          </div>',
     '          <div class="md-item-action">',
     '            <button type="button" class="md-switch" id="md-progress-switch" role="switch" aria-checked="false" aria-label="阅读进度条">',
@@ -635,7 +638,7 @@
     '        </div>',
     '        <p class="md-foot-note">',
     '          <i class="fas fa-circle-info"></i>',
-    '          <span>阅读设置保存在当前浏览会话中，按 Ctrl+F5 硬刷新即恢复默认。</span>',
+    '          <span>阅读设置使用localstorage技术保存在本地，不会上传您的用户信息。如需恢复默认，请前往设置——系统——全部重置或者按下Ctrl+F5。</span>',
     '        </p>',
     '      </div>',
 
@@ -651,8 +654,8 @@
     '        <h3 class="md-section-title">恢复</h3>',
     '        <div class="md-item">',
     '          <div class="md-item-main">',
-    '            <h3 class="md-item-title">恢复全部默认</h3>',
-    '            <p class="md-item-desc">清空壁纸、主题色、排版、性能等所有本地设置，回到站点原始外观。</p>',
+    '            <h3 class="md-item-title">恢复默认</h3>',
+    '            <p class="md-item-desc">清空壁纸、排版、性能等所有本地设置，回到站点原始外观。</p>',
     '          </div>',
     '          <div class="md-item-action">',
     '            <button type="button" class="md-btn md-btn-tonal" id="md-reset-all">',
@@ -662,8 +665,17 @@
     '        </div>',
     '        <p class="md-foot-note">',
     '          <i class="fas fa-lock"></i>',
-    '          <span>所有设置都只保存在这台设备的浏览器里，不会上传到服务器；按 Ctrl+F5 也能一次清空。</span>',
+    '          <span>所有设置使用localstorage技术保存在本地，不会上传您的用户信息。如需恢复默认，请前往设置——系统——全部重置或者按下Ctrl+F5。</span>',
     '        </p>',
+    '      </div>',
+
+    /* ---- 分类六：实验性功能（暂空） ---- */
+    '      <div class="md-pane" data-md-pane="lab" hidden>',
+    '        <div class="md-empty">',
+    '          <span class="md-empty-icon"><i class="fas fa-flask"></i></span>',
+    '          <b>实验性功能</b>',
+    '          <span>这里会放置仍在验证中的新功能，目前暂无可用项目。</span>',
+    '        </div>',
     '      </div>',
 
     '    </section>',
@@ -833,7 +845,7 @@
   function saveWallState() {
     try {
       if (!state.walls.length) {
-        sessionStorage.removeItem(WALL_KEY);
+        store.removeItem(WALL_KEY);
         syncWallMenu();
         return true;
       }
@@ -857,7 +869,7 @@
         videoFps: state.videoFps,
         walls: items
       };
-      sessionStorage.setItem(WALL_KEY, JSON.stringify(payload));
+      store.setItem(WALL_KEY, JSON.stringify(payload));
       syncWallMenu();
       return true;
     } catch (err) {
@@ -868,7 +880,7 @@
 
   function savePerfState() {
     try {
-      sessionStorage.setItem(
+      store.setItem(
         PERF_KEY,
         JSON.stringify({
           fpsLimit: state.fpsLimit,
@@ -884,7 +896,7 @@
 
   function saveDisplayState() {
     try {
-      sessionStorage.setItem(
+      store.setItem(
         DISPLAY_KEY,
         JSON.stringify({
           zoom: state.zoom,
@@ -905,7 +917,7 @@
 
   function saveAppearState() {
     try {
-      sessionStorage.setItem(
+      store.setItem(
         APPEAR_KEY,
         JSON.stringify({
           accent: state.accent,
@@ -921,7 +933,7 @@
 
   function saveReadState() {
     try {
-      sessionStorage.setItem(
+      store.setItem(
         READ_KEY,
         JSON.stringify({
           size: state.readSize,
@@ -938,11 +950,11 @@
 
   function clearStored() {
     try {
-      sessionStorage.removeItem(WALL_KEY);
-      sessionStorage.removeItem(PERF_KEY);
-      sessionStorage.removeItem(DISPLAY_KEY);
-      sessionStorage.removeItem(APPEAR_KEY);
-      sessionStorage.removeItem(READ_KEY);
+      store.removeItem(WALL_KEY);
+      store.removeItem(PERF_KEY);
+      store.removeItem(DISPLAY_KEY);
+      store.removeItem(APPEAR_KEY);
+      store.removeItem(READ_KEY);
     } catch (err) {
       /* 隐私模式忽略 */
     }
@@ -956,11 +968,11 @@
     var rawAppear;
     var rawRead;
     try {
-      rawWall = sessionStorage.getItem(WALL_KEY);
-      rawPerf = sessionStorage.getItem(PERF_KEY);
-      rawDisplay = sessionStorage.getItem(DISPLAY_KEY);
-      rawAppear = sessionStorage.getItem(APPEAR_KEY);
-      rawRead = sessionStorage.getItem(READ_KEY);
+      rawWall = store.getItem(WALL_KEY);
+      rawPerf = store.getItem(PERF_KEY);
+      rawDisplay = store.getItem(DISPLAY_KEY);
+      rawAppear = store.getItem(APPEAR_KEY);
+      rawRead = store.getItem(READ_KEY);
     } catch (err) {
       return;
     }
@@ -969,9 +981,8 @@
       try {
         var appear = JSON.parse(rawAppear);
         if (appear && typeof appear === "object") {
-          if (typeof appear.accent === "string" && ACCENTS[appear.accent] && appear.accent !== "green") {
-            state.accent = appear.accent;
-          }
+          /* 主题色切换已下线：旧版本存下的值一律忽略，保持站点默认绿 */
+          state.accent = "";
           var radius = parseInt(appear.radius, 10);
           if (!isNaN(radius)) {
             state.radius = clamp(Math.round(radius / RADIUS_STEP) * RADIUS_STEP, RADIUS_MIN, RADIUS_MAX);
@@ -1088,8 +1099,8 @@
       try {
         var perf = JSON.parse(rawPerf);
         if (perf && typeof perf === "object") {
-          var limit = parseInt(perf.fpsLimit, 10);
-          state.fpsLimit = isNaN(limit) || limit <= 0 ? 0 : clamp(limit, FPS_MIN, FPS_MAX);
+          /* 渲染 FPS 限制已下线：旧版本存下的值一律忽略，只在省电模式里临时接管 */
+          state.fpsLimit = 0;
           var vol = parseInt(perf.volume, 10);
           state.volume = isNaN(vol) ? 80 : clamp(vol, 0, 100);
           state.volumeTouched = !!perf.volumeTouched;
@@ -2865,7 +2876,7 @@
     var count = 0;
     for (var i = 0; i < keys.length; i++) {
       try {
-        var raw = sessionStorage.getItem(keys[i]);
+        var raw = store.getItem(keys[i]);
         if (raw) {
           count++;
           total += raw.length;
@@ -2881,8 +2892,7 @@
     }
     var kb = total / 1024;
     var sizeText = kb >= 1024 ? (kb / 1024).toFixed(1) + " MB" : kb.toFixed(1) + " KB";
-    el.textContent =
-      "已保存 " + count + " 组设置，约 " + sizeText + "。数据仅存在当前浏览会话，关闭标签页或按 Ctrl+F5 后清空。";
+    el.textContent = "已保存 " + count + " 组设置，约 " + sizeText + "。";
   }
 
   function resetAll() {
@@ -2949,6 +2959,15 @@
     syncPowerUi();
     syncNavGlassUi();
     syncChromeUi();
+    /* 之前漏了这几项：滑块停在改动后的值，看起来像“没恢复默认” */
+    syncZoomUi();
+    syncAccentUi();
+    syncRadiusUi();
+    syncOpacityUi();
+    syncVideoFpsUi();
+    syncWallRotateUi();
+    syncActiveWall();
+    syncWallMenu();
     updateStorageInfo();
     toast("已恢复全部默认设置");
   }
@@ -3593,6 +3612,17 @@
   /* ============================================================
    * 启动
    * ============================================================ */
+
+  /* 导航栏里的按钮可能由 head 里的早期脚本先插好（见 _config.solitude.yml
+     的 extends.head），那时本文件还没执行，所以统一从这里进面板。 */
+  window.__mdSettingsOpen = function () {
+    if (!window.__mdSettingsReady) {
+      window.__mdSettingsOpenRequested = true;
+      return;
+    }
+    openPanel();
+  };
+
   function boot() {
     loadState();
     if (!supportsZoom) state.zoom = ZOOM_DEFAULT;
@@ -3615,6 +3645,13 @@
       setTimeout(function () {
         pauseWallVideo(true);
       }, 600);
+    }
+
+    window.__mdSettingsReady = true;
+    /* 早期按钮被点过、但那时脚本还没跑起来：补开一次 */
+    if (window.__mdSettingsOpenRequested) {
+      window.__mdSettingsOpenRequested = false;
+      openPanel();
     }
   }
 
