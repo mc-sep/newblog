@@ -3465,6 +3465,132 @@ span.tags-punctuation i {
 #footer-bar > div > div.footer-bar-left > span {
   margin-right: 1rem;
 }
+#loading-box {
+  user-select: none;
+}
+#loading-box .loading-bg {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  background: var(--efu-background);
+  z-index: 1999;
+  opacity: 1;
+  transition: 0.2s;
+  pointer-events: all;
+  animation: showLoading 0.3s 0s backwards;
+}
+#loading-box.loaded .loading-bg {
+  pointer-events: none;
+  transition: 0.2s;
+  animation: hideLoading 0.3s 0s forwards;
+}
+#loading-box .loading-img {
+  width: 100px;
+  height: 100px;
+  margin: auto;
+  animation-duration: 0.2s;
+  animation-name: loadingAction;
+  border-radius: 50px;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+@-moz-keyframes loadingAction {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+@-webkit-keyframes loadingAction {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+@-o-keyframes loadingAction {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+@keyframes loadingAction {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+@-moz-keyframes hideLoading {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@-webkit-keyframes hideLoading {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@-o-keyframes hideLoading {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes hideLoading {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@-moz-keyframes showLoading {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@-webkit-keyframes showLoading {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@-o-keyframes showLoading {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes showLoading {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 #page-header {
   position: relative;
   width: 100%;
@@ -11871,67 +11997,10 @@ html.search-open {
   color: var(--efu-secondtext);
   border-radius: 8px;
 }
-#post-comment.move .comment-head .count span:first-child {
-  display: none;
-}
-#post-comment.move .comment-head .count span:last-child {
-  display: inline-block;
-}
-#post-comment.move #switch-btn::before {
-  transform: translateX(20px);
-}
-#post-comment.move .comment-wrap > div:first-child {
-  display: none;
-}
-#post-comment.move .comment-wrap > div:last-child {
-  display: block;
-  animation: 0.5s ease 0s 1 normal none running tabshow;
-}
 #post-comment .comment-head {
   font-size: 0.8em;
   margin: 0.5rem 0;
   position: relative;
-}
-#post-comment .comment-head .count span:last-child {
-  display: none;
-}
-#post-comment .comment-head .comment-switch {
-  display: inline-block;
-  float: right;
-  margin: 2px auto 0;
-  padding: 4px 16px;
-  width: max-content;
-  user-select: none;
-}
-#post-comment .comment-head .comment-switch #switch-btn {
-  position: relative;
-  display: inline-block;
-  margin: 0 8px 0;
-  width: 42px;
-  height: 22px;
-  border-radius: 34px;
-  background-color: var(--efu-main);
-  vertical-align: middle;
-  cursor: pointer;
-  transition: 0.4s;
-  border: var(--style-border-always);
-}
-#post-comment .comment-head .comment-switch #switch-btn::before {
-  position: absolute;
-  bottom: 3px;
-  left: 4px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background-color: #fff;
-  content: '';
-  transition: 0.4s;
-}
-#post-comment .comment-wrap > div:last-child {
-  display: none;
-}
-#post-comment .comment-wrap > div:first-child {
-  animation: 0.5s ease 0s 1 normal none running tabshow;
 }
 #owo-big {
   position: fixed;

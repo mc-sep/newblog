@@ -10,21 +10,24 @@
   <rights>All rights reserved 2026, Sep</rights>
   <subtitle>Sep 的个人博客，记录技术、生活与思考。</subtitle>
   <title>Sep's Blog</title>
-  <updated>2025-05-18T01:39:11.938Z</updated>
+  <updated>2026-12-05T23:31:02.147Z</updated>
   <entry>
     <author>
       <name>Sep</name>
     </author>
+    <category term="生活" scheme="https://blog.mc-sep.top/categories/%E7%94%9F%E6%B4%BB/"/>
+    <category term="随笔" scheme="https://blog.mc-sep.top/tags/%E9%9A%8F%E7%AC%94/"/>
     <content>
-      <![CDATA[<p>Welcome to <a href="https://hexo.io/">Hexo</a>! This is your very first post. Check <a href="https://hexo.io/docs/">documentation</a> for more info. If you get any problems when using Hexo, you can find the answer in <a href="https://hexo.io/docs/troubleshooting.html">troubleshooting</a> or you can ask me on <a href="https://github.com/hexojs/hexo/issues">GitHub</a>.</p><h2 id="Quick-Start"><a href="#Quick-Start" class="headerlink" title="Quick Start"></a>Quick Start</h2><h3 id="Create-a-new-post"><a href="#Create-a-new-post" class="headerlink" title="Create a new post"></a>Create a new post</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo new <span class="string">&quot;My New Post&quot;</span></span><br></pre></td></tr></table></figure><p>More info: <a href="https://hexo.io/docs/writing.html">Writing</a></p><h3 id="Run-server"><a href="#Run-server" class="headerlink" title="Run server"></a>Run server</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo server</span><br></pre></td></tr></table></figure><p>More info: <a href="https://hexo.io/docs/server.html">Server</a></p><h3 id="Generate-static-files"><a href="#Generate-static-files" class="headerlink" title="Generate static files"></a>Generate static files</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo generate</span><br></pre></td></tr></table></figure><p>More info: <a href="https://hexo.io/docs/generating.html">Generating</a></p><h3 id="Deploy-to-remote-sites"><a href="#Deploy-to-remote-sites" class="headerlink" title="Deploy to remote sites"></a>Deploy to remote sites</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo deploy</span><br></pre></td></tr></table></figure><p>More info: <a href="https://hexo.io/docs/one-command-deployment.html">Deployment</a></p>]]>
+      <![CDATA[<p>机房管理杀手官网：<a href="https://j.jfglss.cn/">https://j.jfglss.cn</a></p><h2 id="JiYuTrainer-机房管理杀手整合图片"><a href="#JiYuTrainer-机房管理杀手整合图片" class="headerlink" title="JiYuTrainer &amp; 机房管理杀手整合图片"></a>JiYuTrainer &amp; 机房管理杀手整合图片</h2><p><img src="/img/text/1-merged.png"></p><p>（如果此图片不显示，请直接访问：<a href="https://blog.mc-sep.top/img/text/1-merged.png%EF%BC%89">https://blog.mc-sep.top/img/text/1-merged.png）</a></p><h2 id="使用教程"><a href="#使用教程" class="headerlink" title="使用教程"></a>使用教程</h2><p>1. </p>]]>
     </content>
-    <id>https://blog.mc-sep.top/2026/11/21/hello-world/</id>
-    <link href="https://blog.mc-sep.top/2026/11/21/hello-world/"/>
-    <published>2026-11-21T02:49:42.789Z</published>
+    <id>https://blog.mc-sep.top/2026/12/06/1/</id>
+    <link href="https://blog.mc-sep.top/2026/12/06/1/"/>
+    <published>2026-12-05T23:20:00.000Z</published>
     <summary>
-      <![CDATA[<p>Welcome to <a href="https://hexo.io/">Hexo</a>! This is your very first post. Check <a href="https://hexo.io/docs/">documentation</a> for]]>
+      <![CDATA[<p>机房管理杀手官网：<a href="https://j.jfglss.cn/">https://j.jfglss.cn</a></p>
+<h2 id="JiYuTrainer-机房管理杀手整合图片"><a href="#JiYuTrainer-机房管理杀手整合图片" cla]]>
     </summary>
-    <title>Hello World</title>
-    <updated>2025-05-18T01:39:11.938Z</updated>
+    <title>机房脱控小妙招</title>
+    <updated>2026-12-05T23:31:02.147Z</updated>
   </entry>
 </feed>
