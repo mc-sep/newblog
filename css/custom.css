@@ -3013,3 +3013,46 @@ html[data-theme="dark"] .md-mp-play i {
     transition: none !important;
   }
 }
+
+/* ============================================================
+   25. 视频封面（cover_video）
+   ------------------------------------------------------------
+   构建期把封面 <img> 换成 <video> 后，主题里带 img 的选择器
+   （.post_cover img.post_bg、.thumbnail img …）不再命中，
+   这里补回尺寸与裁切规则，保证和图片版本表现一致。
+   ============================================================ */
+.post_cover video.post_bg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  transition: all 0.6s ease 0s;
+  pointer-events: none;
+}
+
+.recent-post-item:hover .post_cover video.post_bg {
+  transform: scale(1.03);
+  filter: brightness(0.85);
+  transition: 0.3s ease-in-out;
+}
+
+.aside-list-item .thumbnail video {
+  display: block;
+  width: 60px;
+  height: 60px;
+  margin-right: 8px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+/* 视频本身不接收指针事件，点击统一交给外层 <a> */
+video.cover-video {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recent-post-item:hover .post_cover video.post_bg {
+    transform: none;
+  }
+}
