@@ -1856,6 +1856,28 @@ html[data-theme="dark"] .md-comment-reload {
   display: none !important;
 }
 
+/* 主题的 .loading-bg 带 0.3s 淡入（从 opacity 0 开始），淡入期间会透出后面的页面；
+   首屏加载时页面还没渲染完，这一瞬就是"先看到页面、后看到加载页"的来源之一。
+   未结束加载前直接不透明、不做动画。 */
+#loading-box:not(.loaded) .loading-bg {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+/* md-boot 接管期间（.is-booting）强制压住主题背景：
+   主题 preloader 会在 window.load（以及 5s 兜底）时无条件 endLoading，
+   一旦它先执行，背景就会淡出、页面露出来，加载页反而成了最后出现的东西。
+   这里把主导权锁在 md-boot 手里，直到它自己淡出。 */
+#loading-box.is-booting .loading-bg {
+  animation: none !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+#loading-box.is-booting.is-pjax .loading-bg {
+  opacity: 0 !important;
+}
+
 /* 站内跳转（pjax）不重播加载页，连主题那层背景一起透明，避免闪白 */
 #loading-box.is-pjax .loading-bg {
   opacity: 0 !important;

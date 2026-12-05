@@ -250,6 +250,7 @@
   function hide() {
     if (ended) return;
     ended = true;
+    if (host) host.classList.remove("is-booting");
     if (root) root.classList.add("is-out");
     /* fade the theme backdrop first (hidden behind our overlay), then
        drop our own overlay so no light frame flashes between them */
@@ -283,6 +284,12 @@
   function build() {
     if (mounted || !host) return;
     mounted = true;
+
+    /* 锁住主题那层背景：主题 preloader 会在 window.load（以及 5s 兜底）时
+       无条件 endLoading，若它先跑，加载页背景就淡出、页面提前露出来。
+       is-booting 期间 CSS 强制 opacity:1，直到我们主动放手。 */
+    host.classList.add("is-booting");
+    host.classList.remove("loaded");
 
     root = document.createElement("div");
     root.className = "md-boot";
@@ -398,7 +405,10 @@
 
     /* in-site navigation: never replay the loader */
     document.addEventListener("pjax:send", function () {
-      if (host) host.classList.add("is-pjax");
+      if (host) {
+        host.classList.remove("is-booting");
+        host.classList.add("is-pjax");
+      }
     });
     document.addEventListener("pjax:complete", function () {
       if (host) host.classList.remove("is-pjax");
@@ -427,12 +437,16 @@
           loadDone = true;
           bump(100);
           setStage("离线放行");
+          drain(); /* 放行后必须把队列推完，否则 finished 永远不会置位 */
         }, OFFLINE_GRACE);
         return;
       }
       loadDone = true;
       bump(100);
       setStage("即将完成");
+      /* 兜底放行：外部资源一直挂着时 load 事件不会触发，
+         之前这里只改了 loadDone 却没触发收尾，加载页会一直停在 90% 不退场 */
+      drain();
     }, MAX_WAIT);
 
     /* tab back to foreground: recover from frozen timers */
